@@ -1,5 +1,16 @@
 # Changelog — MicVault
 
+## 2.1.0 — 2026-12-23
+
+- **64 stage microphones** next to the 64 studio ones, 128 in all: SV-01 to SV-32
+  for voices (handheld dynamics and condensers, a ribbon, headsets, lavaliers) and
+  SI-01 to SI-32 for instruments (kick, snare, toms, overheads, amps, clip-ons,
+  boundary plates). No budget mics.
+- **New:** SV and SI filters above the locker, and a STAGE starting point.
+- The studio mics are unchanged and sessions load the same mic. Automation written
+  for the microphone selector in 2.0 or earlier needs to be drawn again, because
+  the list is longer.
+
 ## 2.0.0 — 2026-12-22
 
 - **64 studio microphones** (was 36), no budget mics: 29 new ones, and DM-01 and

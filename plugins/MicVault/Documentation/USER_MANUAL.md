@@ -1,10 +1,10 @@
 # MicVault User Manual
 
-**Version 2.0.0**
+**Version 2.1.0**
 
 MicVault is a virtual microphone system for your DAW. It places a locker of
-64 studio microphones, voiced one by one — large-diaphragm condensers, small
-diaphragm condensers, dynamics, ribbons, and studio references — at the front
+64 studio and 64 stage microphones, voiced one by one — condensers, dynamics,
+ribbons, references, stage vocal and stage instrument mics — at the front
 of your signal chain, and lets you reposition, re-aim, and correct them as if
 you had moved the physical mic.
 
@@ -23,9 +23,9 @@ your default audio input device.
 ## The Interface
 
 ### Mic Locker (left panel)
-Browse all 64 microphones (and Reference Direct) grouped by family. Click a model to load it. The row
+Browse all 128 microphones (and Reference Direct) grouped by family. Click a model to load it. The row
 highlights amber when active. Use the family chips (ALL / LC / SC / DM / RM /
-SR) at the top to filter the list.
+SR / SV / SI) at the top to filter the list.
 
 | Family | Models | Character |
 |--------|--------|-----------|
@@ -34,9 +34,11 @@ SR) at the top to filter the list.
 | DM | 11 | Dynamics: broadcast, kick, tom, amp, hypercardioid studio types |
 | RM | 10 | Ribbons: Hollywood, BBC and modern, passive and with a tube |
 | SR | 2 + 1 | Measurement references, and Reference Direct (no microphone) |
+| SV | 32 | Stage vocal: handheld dynamics and condensers, a ribbon, headsets, lavaliers |
+| SI | 32 | Stage instrument: kick, snare, tom, overhead, amp, clip-on, boundary |
 
 There are no budget microphones in the locker. The names are our own. Each mic
-is a voicing in the style of a type of studio microphone, built from its
+is a voicing in the style of a type of professional microphone, built from its
 published character; it is not a measurement of one unit, and no maker is
 connected with MicVault.
 
@@ -81,7 +83,7 @@ coloration and can correct it.
   these scale the correction depth.
 
 ### Preset Chips
-VOCALS, DRUMS, VOICE-OVER and GUITAR load curated starting points
+VOCALS, DRUMS, VOICE-OVER, GUITAR and STAGE load curated starting points
 (model, pattern, distances and correction settings).
 
 ### Output Meter
@@ -107,6 +109,8 @@ Model switching is click-protected with a 5 ms crossfade.
   (0.15 m).
 - For drum overheads: RM-01 BBC Overhead with correction IN, OFF DIST around
   2 m.
+- For a live voice: SV-01 Chicago Ball, very close (0.1 m), LOW CUT 1. NATIVE gives
+  the supercardioid mics their own, tighter pattern.
 - For guitar: DM-08 Amp Classic '80s, very close (0.1 m).
 - Use the SR family as a transparent "reference" to A/B what the voicing is
   doing: SR-03 Reference Direct bypasses all voicing but keeps pattern,

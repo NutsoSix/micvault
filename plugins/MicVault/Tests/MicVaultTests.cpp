@@ -118,10 +118,13 @@ int main()
         if (! m.bypassVoicing) ++mics;
         check (std::string (m.blurb).size() > 20, juce::String (m.code) + " has a description");
     }
-    check (mics == 64 && mics == Catalog::kNumMicrophones, "64 microphones");
+    check (mics == 128 && mics == Catalog::kNumMicrophones, "128 microphones");
     check ((int) codes.size() == Catalog::kNumModels && (int) names.size() == Catalog::kNumModels, "every code and name is there once");
     check (std::string (Catalog::model (0).code) == "LC-01" && std::string (Catalog::model (21).code) == "DM-02"
            && std::string (Catalog::model (28).code) == "RM-01" && Catalog::model (35).bypassVoicing, "1.0 sessions keep their microphone");
+    check (std::string (Catalog::model (36).code) == "LC-19" && std::string (Catalog::model (64).code) == "RM-10", "2.0 sessions keep their microphone");
+    check (std::string (Catalog::model (65).code) == "SV-01" && std::string (Catalog::model (97).code) == "SI-01"
+           && std::string (Catalog::model (128).code) == "SI-32", "32 stage vocal and 32 stage instrument microphones");
 
     // ---- every mic: sane curve, sane harmonics, and no two alike
     std::vector<std::vector<double>> curves;
@@ -250,12 +253,12 @@ int main()
     // ---- sessions
     {
         Rig a, b;
-        a.set ("micModel", 40.0f); a.set ("colour", 0.8f);
+        a.set ("micModel", 128.0f); a.set ("colour", 0.8f);
         juce::MemoryBlock mb;
         a.p.getStateInformation (mb);
         b.p.setStateInformation (mb.getData(), (int) mb.getSize());
         check (std::abs (b.p.apvts.getRawParameterValue ("colour")->load() - 0.8f) < 1.0e-3f
-               && (int) b.p.apvts.getRawParameterValue ("micModel")->load() == 40, "a session comes back");
+               && (int) b.p.apvts.getRawParameterValue ("micModel")->load() == 128, "a session comes back");
 
         std::unique_ptr<juce::XmlElement> x (juce::AudioProcessor::getXmlFromBinary (mb.getData(), (int) mb.getSize()));
         if (auto* e = x->getChildByAttribute ("id", "colour")) x->removeChildElement (e, true);

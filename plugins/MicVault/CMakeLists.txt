@@ -3,8 +3,8 @@ cmake_minimum_required(VERSION 3.15)
 # MicVault — virtual microphone system (JUCE 9, WebView2 UI)
 juce_add_plugin(MicVault
     COMPANY_NAME "NutsoSix"
-    VERSION 2.0.0
-    DESCRIPTION "64 studio microphones: model, pattern, axis, distance, tube and transformer color"
+    VERSION 2.1.0
+    DESCRIPTION "64 studio and 64 stage microphones: model, pattern, axis, distance, tube and transformer color"
     PLUGIN_MANUFACTURER_CODE Noiz
     PLUGIN_CODE Mvlt
     FORMATS VST3 Standalone

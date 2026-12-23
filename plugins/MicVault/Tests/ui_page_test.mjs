@@ -21,15 +21,17 @@ const click = async s => { const r = await at(s); await mouse('mousePressed', r.
 const drag = async (s, dy) => { const r = await at(s); await mouse('mousePressed', r.x, r.y); for (const k of [.5, 1]) await mouse('mouseMoved', r.x, r.y + dy * k); await mouse('mouseReleased', r.x, r.y + dy, 0); await sleep(200); };
 const text = id => ev(`document.getElementById('ctl-${id}').textContent.trim()`);
 const on = id => ev(`document.getElementById('ctl-${id}').getAttribute('aria-checked')`);
-const rows = await ev("document.getElementById('ctl-micLocker').innerText.match(/(LC|SC|DM|RM|SR)-\\d\\d/g).length");
-check(rows === 65, 'locker lists 64 microphones and Reference Direct (' + rows + ')');
+const rows = await ev("document.getElementById('ctl-micLocker').innerText.match(/(LC|SC|DM|RM|SR|SV|SI)-\\d\\d/g).length");
+check(rows === 129, 'locker lists 128 microphones and Reference Direct (' + rows + ')');
 for (const id of ['pattern', 'axis', 'proximityEQ', 'pad', 'outputGain', 'colour', 'oacPattern', 'onDist', 'offDist']) {
   const a = await text(id); await drag(`#ctl-${id} .apc-knob-dial`, id === 'pad' ? 50 : -50); const b = await text(id); check(a !== b, `${id}: ${a} -> ${b}`);
 }
 { const a = await text('mix'); await drag('#ctl-mix .apc-fader-cap', 60); const b = await text('mix'); check(a !== b, `mix: ${a} -> ${b}`); }
 { const a = await text('lowCut'); await click('#ctl-lowCut .apc-flip-cap'); const b = await text('lowCut'); check(a !== b, `lowCut: ${a} -> ${b}`); }
 for (const id of ['phaseInvert', 'oacEnable', 'oacAuto', 'oacReverse']) { const a = await on(id); await click('#ctl-' + id); const b = await on(id); check(a !== b, `${id}: ${a} -> ${b}`); }
-for (const [chip, code] of [['Drums', 'RM-01'], ['Voiceover', 'DM-02'], ['Guitar', 'DM-08'], ['Vocals', 'LC-01']]) { await click('#ctl-chip' + chip); const t = await text('modelScreen'); check(t.startsWith(code), `${chip} -> ${t}`); }
+for (const [chip, code] of [['Drums', 'RM-01'], ['Voiceover', 'DM-02'], ['Guitar', 'DM-08'], ['Stage', 'SV-01'], ['Vocals', 'LC-01']]) { await click('#ctl-chip' + chip); const t = await text('modelScreen'); check(t.startsWith(code), `${chip} -> ${t}`); }
+for (const [fam, last] of [['SV', 'SV-32'], ['SI', 'SI-32']]) { await click('#ctl-chip' + fam); const n = await ev("document.querySelectorAll('#ctl-micLocker .mv-row').length"); await ev("document.querySelector('#ctl-micLocker > :last-child').scrollIntoView()"); await click('#ctl-micLocker > :last-child'); const t = await text('modelScreen'); check(n === 32 && t.startsWith(last), `${fam}: ${n} mics, last -> ${t}`); }
+if (png) await snap(png.replace('.png', '-stage.png'));
 await click('#ctl-chipRM'); await click('#ctl-micLocker > :last-child'); { const t = await text('modelScreen'); check(t.startsWith('RM-10'), 'picking the last ribbon -> ' + t); }
 await click('#ctl-native'); check((await text('pattern')).startsWith('100%'), 'NATIVE sets a figure-8: ' + await text('pattern'));
 if (png) await snap(png);

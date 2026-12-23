@@ -1,10 +1,10 @@
-# MicVault 2.0.0 - standalone source build (VST3 + Standalone).
+# MicVault 2.1.0 - standalone source build (VST3 + Standalone).
 # Licensed under the GNU Affero General Public License v3 (see LICENSE).
 #
 # Dependency (not included, see BUILD.md):
 #   _tools/JUCE   JUCE 9.0.1   https://github.com/juce-framework/JUCE
 cmake_minimum_required(VERSION 3.22)
-project(MicVault VERSION 2.0.0 LANGUAGES C CXX)
+project(MicVault VERSION 2.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

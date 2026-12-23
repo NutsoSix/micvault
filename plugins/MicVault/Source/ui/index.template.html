@@ -97,18 +97,20 @@
 <body>
 <div class="apc-plate">
     <div class="apc-cell apc-section" id="sec-mast" style="left:0rem;top:0rem;width:62.5rem;height:4rem;"><span class="apc-sec-tag"></span></div>
-    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 64 MICS</span></div>
+    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 128 MICS</span></div>
     <div class="apc-cell apc-section" id="sec-radar" style="left:16.5rem;top:4.5rem;width:20rem;height:29rem;"><span class="apc-sec-tag">POLAR PATTERN</span></div>
     <div class="apc-cell apc-section" id="sec-voicing" style="left:37rem;top:4.5rem;width:18.5rem;height:29rem;"><span class="apc-sec-tag">VOICING</span></div>
     <div class="apc-cell apc-section" id="sec-oac" style="left:0rem;top:34rem;width:62.5rem;height:4.75rem;"><span class="apc-sec-tag">OFF-AXIS CORRECTION</span></div>
     <div class="apc-cell apc-ctl-label" id="ctl-brand" style="left:1rem;top:0.75rem;width:10rem;height:2.5rem;">MICVAULT</div>
     <div class="apc-cell apc-screen" id="ctl-modelScreen" data-param="micModel" style="left:12rem;top:0.75rem;width:20rem;height:2.5rem;">LC-01 GOLD BOTTLE</div>
     <button class="apc-cell apc-chip" id="ctl-chipAll" style="left:33.25rem;top:1rem;width:3.25rem;height:2rem;">ALL</button>
-    <button class="apc-cell apc-chip" id="ctl-chipLC" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
-    <button class="apc-cell apc-chip" id="ctl-chipSC" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
-    <button class="apc-cell apc-chip" id="ctl-chipDM" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
-    <button class="apc-cell apc-chip" id="ctl-chipRM" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
-    <button class="apc-cell apc-chip" id="ctl-chipSR" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipLC" title="Large-diaphragm condensers" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSC" title="Small-diaphragm condensers" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDM" title="Dynamics" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipRM" title="Ribbons" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSR" title="Studio reference" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSV" title="Stage vocal" style="left:54.25rem;top:1rem;width:3.25rem;height:2rem;">SV</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSI" title="Stage instrument" style="left:57.75rem;top:1rem;width:3.25rem;height:2rem;">SI</button>
     <div class="apc-cell apc-flip" id="ctl-micLocker" style="left:0.5rem;top:5.25rem;width:15.5rem;height:28.25rem;"></div>
     <div class="apc-cell apc-well" id="ctl-polarRadar" style="left:17rem;top:5.25rem;width:19rem;height:19rem;"><canvas data-fit="fit_polarRadar"></canvas></div>
     <div class="apc-cell apc-flip" id="ctl-micInfo" style="left:17rem;top:25rem;width:19rem;height:8.25rem;"></div>
@@ -133,6 +135,7 @@
     <button class="apc-cell apc-chip" id="ctl-chipDrums" style="left:39.5rem;top:35.5rem;width:4.5rem;height:2rem;">DRUMS</button>
     <button class="apc-cell apc-chip" id="ctl-chipVoiceover" style="left:44.5rem;top:35.5rem;width:4.75rem;height:2rem;">VOICE-OVER</button>
     <button class="apc-cell apc-chip" id="ctl-chipGuitar" style="left:49.75rem;top:35.5rem;width:4.5rem;height:2rem;">GUITAR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipStage" style="left:54.75rem;top:35.5rem;width:4.25rem;height:2rem;">STAGE</button>
     <div class="apc-cell apc-grip" id="ctl-resizeGrip" style="left:59.25rem;top:35.75rem;width:3rem;height:2.75rem;" title="Drag to resize"></div>
 </div>
 <script>
@@ -150,7 +153,7 @@
   var MODELS = [
 /*__MODELS__*/
   ];
-  var FAMS = ["LC", "SC", "DM", "RM", "SR"];
+  var FAMS = ["LC", "SC", "DM", "RM", "SR", "SV", "SI"];
   // the locker lists the mics by family and code; i stays the parameter's index
   var ORDER = MODELS.map(function (m, i) { return i; }).sort(function (a, b) {
     return MODELS[a].f - MODELS[b].f || (MODELS[a].c < MODELS[b].c ? -1 : 1);
@@ -370,13 +373,15 @@
     });
   }
 
-  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR"];
+  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR", "ctl-chipSV", "ctl-chipSI"];
   bindChip("ctl-chipAll", function () { filter = "all"; setChipActive(catIds, "ctl-chipAll"); renderLocker(); });
   bindChip("ctl-chipLC",  function () { filter = "LC";  setChipActive(catIds, "ctl-chipLC"); renderLocker(); });
   bindChip("ctl-chipSC",  function () { filter = "SC";  setChipActive(catIds, "ctl-chipSC"); renderLocker(); });
   bindChip("ctl-chipDM",  function () { filter = "DM";  setChipActive(catIds, "ctl-chipDM"); renderLocker(); });
   bindChip("ctl-chipRM",  function () { filter = "RM";  setChipActive(catIds, "ctl-chipRM"); renderLocker(); });
   bindChip("ctl-chipSR",  function () { filter = "SR";  setChipActive(catIds, "ctl-chipSR"); renderLocker(); });
+  bindChip("ctl-chipSV",  function () { filter = "SV";  setChipActive(catIds, "ctl-chipSV"); renderLocker(); });
+  bindChip("ctl-chipSI",  function () { filter = "SI";  setChipActive(catIds, "ctl-chipSI"); renderLocker(); });
   setChipActive(catIds, "ctl-chipAll");
 
   /* ---- backend bindings --------------------------------------------------- */
@@ -576,6 +581,15 @@
       micModelState.setChoiceIndex(27);            // DM-08 Amp Classic '80s
       patternState.setNormalisedValue(0.5);
       getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      oacEnableState.setValue(false);
+    });
+
+    bindChip("ctl-chipStage", function () {
+      micModelState.setChoiceIndex(65);            // SV-01 Chicago Ball
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      getSlider("proximityEQ").setNormalisedValue(0.5);
+      getCombo("lowCut").setChoiceIndex(1);
       oacEnableState.setValue(false);
     });
 

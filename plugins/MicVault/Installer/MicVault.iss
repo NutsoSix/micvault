@@ -4,7 +4,7 @@
 ; Placeholders:
 ;   MicVault     - Plugin folder name (e.g., CloudWash)
 ;   MicVault    - Display/product name (e.g., "Aether NAM")
-;   2.0.0  - Version (e.g., 2.0.0)
+;   2.1.0  - Version (e.g., 2.1.0)
 ;   NutsoSix    - Company name (e.g., APC)
 ;   https://github.com/NutsoSix      - Plugin website URL
 ;   {#SourceRoot}/release     - Absolute ship/output directory (from paths.release_dir)
@@ -23,7 +23,7 @@
 #define SourceRoot AddBackslash(SourcePath) + "..\..\.."
 #define PluginName "MicVault"
 #define ProductName "MicVault"
-#define PluginVersion "2.0.0"
+#define PluginVersion "2.1.0"
 #define CompanyName "NutsoSix"
 #define PluginURL "https://github.com/NutsoSix"
 #define Vst3BundleName "MicVault.vst3"
@@ -33,7 +33,7 @@
 ; Basic installer information
 AppId={{MicVault-APC-Plugin}
 AppName=MicVault
-AppVersion=2.0.0
+AppVersion=2.1.0
 AppPublisher=NutsoSix
 AppPublisherURL=https://github.com/NutsoSix
 AppSupportURL=https://github.com/NutsoSix
@@ -45,7 +45,7 @@ DisableProgramGroupPage=yes
 
 ; Output settings
 OutputDir="{#SourceRoot}/release"
-OutputBaseFilename=MicVault-2.0.0-Windows-Setup
+OutputBaseFilename=MicVault-2.1.0-Windows-Setup
 Compression=lzma
 SolidCompression=yes
 WizardStyle=modern
@@ -56,7 +56,7 @@ SetupIconFile={#SourceRoot}/plugins/MicVault/Assets/icon.ico
 ; WizardImageFile: using Inno Setup default
 ; WizardSmallImageFile: using Inno Setup default
 UninstallDisplayIcon={commoncf}\VST3\MicVault.vst3\icon.ico
-UninstallDisplayName=MicVault 2.0.0
+UninstallDisplayName=MicVault 2.1.0
 
 ; 64-bit installation (forces Program Files, not Program Files (x86))
 ArchitecturesAllowed=x64compatible
@@ -67,11 +67,11 @@ PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
 
 ; Version info
-VersionInfoVersion=2.0.0
+VersionInfoVersion=2.1.0
 VersionInfoCompany=NutsoSix
 VersionInfoDescription=MicVault Audio Plugin
 VersionInfoProductName=MicVault
-VersionInfoProductVersion=2.0.0
+VersionInfoProductVersion=2.1.0
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

@@ -57,14 +57,14 @@ const interop = stripInterop(read(path.join(repoRoot, '_tools', 'JUCE', 'modules
   'native', 'typescript', 'webview-interop', 'dist', 'index.js')));
 
 // The page's mic list comes from the C++ catalog, the only place it is written.
-const FAMS = ['lc', 'sc', 'dm', 'rm', 'sr'];
+const FAMS = ['lc', 'sc', 'dm', 'rm', 'sr', 'sv', 'si'];
 const models = [];
 for (const m of read(path.join(here, '..', 'CatalogData.h')).matchAll(
     /^    \{ "([A-Z]{2}-\d\d)", "([^"]+)",\s*Catalog::(\w\w),([^\n]*)\n\s*"([^"]+)" \}/gm)) {
   const v = m[4].split(',').map(x => x.trim()).filter(Boolean);
   models.push({ c: m[1], n: m[2], f: FAMS.indexOf(m[3]), w: parseFloat(v[v.length - 5]), d: m[5] });
 }
-if (models.length !== 65 || models.some(m => m.f < 0 || !(m.w >= 0 && m.w <= 1))) throw new Error('catalog: read ' + models.length + ' mics');
+if (models.length !== 129 || models.some(m => m.f < 0 || !(m.w >= 0 && m.w <= 1))) throw new Error('catalog: read ' + models.length + ' mics');
 html = html.replace('/*__MODELS__*/', () => models.map(m => '    ' + JSON.stringify(m)).join(',\n'));
 
 html = html

@@ -1410,18 +1410,20 @@ select.apc-kb-input { cursor: pointer; }
 <body>
 <div class="apc-plate">
     <div class="apc-cell apc-section" id="sec-mast" style="left:0rem;top:0rem;width:62.5rem;height:4rem;"><span class="apc-sec-tag"></span></div>
-    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 64 MICS</span></div>
+    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 128 MICS</span></div>
     <div class="apc-cell apc-section" id="sec-radar" style="left:16.5rem;top:4.5rem;width:20rem;height:29rem;"><span class="apc-sec-tag">POLAR PATTERN</span></div>
     <div class="apc-cell apc-section" id="sec-voicing" style="left:37rem;top:4.5rem;width:18.5rem;height:29rem;"><span class="apc-sec-tag">VOICING</span></div>
     <div class="apc-cell apc-section" id="sec-oac" style="left:0rem;top:34rem;width:62.5rem;height:4.75rem;"><span class="apc-sec-tag">OFF-AXIS CORRECTION</span></div>
     <div class="apc-cell apc-ctl-label" id="ctl-brand" style="left:1rem;top:0.75rem;width:10rem;height:2.5rem;">MICVAULT</div>
     <div class="apc-cell apc-screen" id="ctl-modelScreen" data-param="micModel" style="left:12rem;top:0.75rem;width:20rem;height:2.5rem;">LC-01 GOLD BOTTLE</div>
     <button class="apc-cell apc-chip" id="ctl-chipAll" style="left:33.25rem;top:1rem;width:3.25rem;height:2rem;">ALL</button>
-    <button class="apc-cell apc-chip" id="ctl-chipLC" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
-    <button class="apc-cell apc-chip" id="ctl-chipSC" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
-    <button class="apc-cell apc-chip" id="ctl-chipDM" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
-    <button class="apc-cell apc-chip" id="ctl-chipRM" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
-    <button class="apc-cell apc-chip" id="ctl-chipSR" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipLC" title="Large-diaphragm condensers" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSC" title="Small-diaphragm condensers" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDM" title="Dynamics" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipRM" title="Ribbons" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSR" title="Studio reference" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSV" title="Stage vocal" style="left:54.25rem;top:1rem;width:3.25rem;height:2rem;">SV</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSI" title="Stage instrument" style="left:57.75rem;top:1rem;width:3.25rem;height:2rem;">SI</button>
     <div class="apc-cell apc-flip" id="ctl-micLocker" style="left:0.5rem;top:5.25rem;width:15.5rem;height:28.25rem;"></div>
     <div class="apc-cell apc-well" id="ctl-polarRadar" style="left:17rem;top:5.25rem;width:19rem;height:19rem;"><canvas data-fit="fit_polarRadar"></canvas></div>
     <div class="apc-cell apc-flip" id="ctl-micInfo" style="left:17rem;top:25rem;width:19rem;height:8.25rem;"></div>
@@ -1446,6 +1448,7 @@ select.apc-kb-input { cursor: pointer; }
     <button class="apc-cell apc-chip" id="ctl-chipDrums" style="left:39.5rem;top:35.5rem;width:4.5rem;height:2rem;">DRUMS</button>
     <button class="apc-cell apc-chip" id="ctl-chipVoiceover" style="left:44.5rem;top:35.5rem;width:4.75rem;height:2rem;">VOICE-OVER</button>
     <button class="apc-cell apc-chip" id="ctl-chipGuitar" style="left:49.75rem;top:35.5rem;width:4.5rem;height:2rem;">GUITAR</button>
+    <button class="apc-cell apc-chip" id="ctl-chipStage" style="left:54.75rem;top:35.5rem;width:4.25rem;height:2rem;">STAGE</button>
     <div class="apc-cell apc-grip" id="ctl-resizeGrip" style="left:59.25rem;top:35.75rem;width:3rem;height:2.75rem;" title="Drag to resize"></div>
 </div>
 <script>
@@ -2209,9 +2212,73 @@ getControlParameterIndex_fn = function(element) {
     {"c":"RM-07","n":"Hollywood Skunk","f":3,"w":0.62,"d":"Rare film-stage supercardioid ribbon: vintage warmth with rejection. Kick, horns, guitar cabs."},
     {"c":"RM-08","n":"Pasadena Ribbon","f":3,"w":1,"d":"Modern ribbon with a large old-style element: open and natural with deep lows. Overheads and room."},
     {"c":"RM-09","n":"Heilbronn Eight","f":3,"w":1,"d":"Double-ribbon figure-8, the brightest of the ribbons: light, detailed, and the ideal side mic for M/S."},
-    {"c":"RM-10","n":"Burbank Tube Ribbon","f":3,"w":1,"d":"Active ribbon with a tube head amp: the smooth ribbon top with condenser size and level."}
+    {"c":"RM-10","n":"Burbank Tube Ribbon","f":3,"w":1,"d":"Active ribbon with a tube head amp: the smooth ribbon top with condenser size and level."},
+    {"c":"SV-01","n":"Chicago Ball","f":5,"w":0.5,"d":"The ball-grille cardioid dynamic of every stage: tight lows, firm mids and a presence lift that finds its place in any mix."},
+    {"c":"SV-02","n":"Chicago Super","f":5,"w":0.63,"d":"Supercardioid sibling with a stronger magnet: hotter, brighter and harder to feed back."},
+    {"c":"SV-03","n":"Chicago Vocal Condenser","f":5,"w":0.63,"d":"Electret supercardioid for in-ear stages: smooth, quick and open, with a controlled low end."},
+    {"c":"SV-04","n":"Chicago Twin Diaphragm","f":5,"w":0.5,"d":"Two gold diaphragms in a handheld body: studio-flat, even off axis, very little handling noise."},
+    {"c":"SV-05","n":"Chicago Twin Dynamic","f":5,"w":0.5,"d":"Dual-diaphragm dynamic: nearly no proximity boost, so a singer can move and stay full."},
+    {"c":"SV-06","n":"Chicago Chrome","f":5,"w":0.5,"d":"The chrome rock-and-roll icon: narrow, nasal and proud. The look and the sound of the 1950s stage."},
+    {"c":"SV-07","n":"Hanover Stage","f":5,"w":0.5,"d":"Touring cardioid dynamic: fuller and more open than the usual ball mic, steady when the singer moves."},
+    {"c":"SV-08","n":"Hanover Super","f":5,"w":0.63,"d":"Supercardioid touring dynamic: warm below, clear above and strong against loud monitors."},
+    {"c":"SV-09","n":"Hanover Tour Condenser","f":5,"w":0.5,"d":"Large dual-diaphragm handheld condenser: big, warm studio tone that survives an arena."},
+    {"c":"SV-10","n":"Hanover Arena","f":5,"w":0.5,"d":"Bright wireless capsule made for huge systems: words stay clear on the last row."},
+    {"c":"SV-11","n":"Berlin Stage Cardioid","f":5,"w":0.5,"d":"Studio condenser in a handheld body: honest, fine-grained and natural. Jazz, soul, acoustic stages."},
+    {"c":"SV-12","n":"Berlin Stage Super","f":5,"w":0.63,"d":"Supercardioid version with its low cut built in: detailed and airy with more reach before feedback."},
+    {"c":"SV-13","n":"Danish Stage","f":5,"w":0.63,"d":"Precision supercardioid vocal capsule: the same sound from every side, so bleed stays clean."},
+    {"c":"SV-14","n":"Danish Tour","f":5,"w":0.63,"d":"Fixed-capsule tour version, lean in the lows on purpose: fits a dense band without any EQ."},
+    {"c":"SV-15","n":"Heilbronn Hyper","f":5,"w":0.75,"d":"Hypercardioid dynamic with punch and shine, for singers who stand right in front of the drums."},
+    {"c":"SV-16","n":"Heilbronn Ribbon Vocal","f":5,"w":0.7,"d":"A handheld ribbon: silky, round and never sharp. Tames edgy voices and harmonicas."},
+    {"c":"SV-17","n":"Vienna Stage","f":5,"w":0.5,"d":"1980s stage condenser that never left: crisp, intimate and light on its feet."},
+    {"c":"SV-18","n":"Vienna Seven","f":5,"w":0.63,"d":"Dynamic with a varying-thickness diaphragm: condenser-like detail, very little rumble."},
+    {"c":"SV-19","n":"Vienna Master","f":5,"w":0.5,"d":"Flagship handheld condenser: polished highs, rich body and a very even cardioid."},
+    {"c":"SV-20","n":"Oregon Loud Stage","f":5,"w":0.75,"d":"Low-output hypercardioid for the loudest stages: tight, dry and nearly immune to feedback."},
+    {"c":"SV-21","n":"Oregon Condenser","f":5,"w":0.5,"d":"Handheld condenser with a flat, almost documentary response. What goes in comes out."},
+    {"c":"SV-22","n":"Minnesota Loud","f":5,"w":0.63,"d":"American high-output supercardioid, pushed upper mids: a rock voice on top of two guitar stacks."},
+    {"c":"SV-23","n":"Milford Wide","f":5,"w":0.7,"d":"Hypercardioid condenser reaching past 30 kHz: fast, neutral and clear with no hype."},
+    {"c":"SV-24","n":"Connecticut Eighty","f":5,"w":0.63,"d":"Thin-capsule dynamic with an airy top: a stage mic that has the shine of a condenser."},
+    {"c":"SV-25","n":"Machida Hyper","f":5,"w":0.75,"d":"Aggressive hypercardioid dynamic: fast, articulate, cuts through with little gain."},
+    {"c":"SV-26","n":"Machida Stage Condenser","f":5,"w":0.5,"d":"A large studio element in a handheld: wide, warm and present with a sweet top."},
+    {"c":"SV-27","n":"Illinois Large Dynamic","f":5,"w":0.5,"d":"Extra-large dynamic diaphragm: radio-sized lows and a natural voice range on a stage."},
+    {"c":"SV-28","n":"Danish Headset","f":5,"w":0.5,"d":"Directional headset on a thin boom: clean, light and close, for singers who dance or drum."},
+    {"c":"SV-29","n":"Hanover Headset","f":5,"w":0.5,"d":"Cardioid headset of theater and broadcast: speech first, calm on loud stages."},
+    {"c":"SV-30","n":"Redwood Earset","f":5,"w":0.05,"d":"Nearly invisible omni earset: even with every head turn and free of plosive boom."},
+    {"c":"SV-31","n":"Danish Miniature","f":5,"w":0.03,"d":"Miniature omni from musical theater: natural chest or hairline sound, big for its size."},
+    {"c":"SV-32","n":"Tokyo Lavalier","f":5,"w":0.04,"d":"Vertical-diaphragm lavalier of film and TV: open, dry and unobtrusive under clothing."},
+    {"c":"SI-01","n":"Chicago Snare","f":6,"w":0.5,"d":"The snare and guitar-amp standard on every rider: hard mids, sharp attack, nothing extra."},
+    {"c":"SI-02","n":"Chicago Super Snare","f":6,"w":0.63,"d":"Hotter supercardioid version: more crack and more top, less hi-hat in the snare."},
+    {"c":"SI-03","n":"Chicago Kick","f":6,"w":0.63,"d":"Kick and bass mic shaped for the PA: deep weight, carved mids and a clear beater."},
+    {"c":"SI-04","n":"Chicago Boundary","f":6,"w":0.3,"d":"Half-cardioid plate that lies inside the kick: fast click and tight lows with the scoop engaged."},
+    {"c":"SI-05","n":"Chicago Miniature","f":6,"w":0.55,"d":"Tiny condenser on a gooseneck: toms, brass and percussion with speed and little bleed."},
+    {"c":"SI-06","n":"Chicago Side","f":6,"w":0.5,"d":"Side-address miniature that fits between cymbal and drum: neutral and full for its size."},
+    {"c":"SI-07","n":"Hanover Kick","f":6,"w":0.5,"d":"Touring kick dynamic: a huge, soft low end with a finished attack. Bass cabs and tuba too."},
+    {"c":"SI-08","n":"Hanover Boundary","f":6,"w":0.3,"d":"Condenser plate for the shell floor: sub, snap and a deep hole where the boxiness was."},
+    {"c":"SI-09","n":"Hanover Tom Clip","f":6,"w":0.5,"d":"Clip-on tom dynamic: round body, quick stick, out of the drummer's way."},
+    {"c":"SI-10","n":"Hanover Snare","f":6,"w":0.5,"d":"Fast snare dynamic with body below the crack; good on wood and skin percussion."},
+    {"c":"SI-11","n":"Hanover Flat Amp","f":6,"w":0.63,"d":"Flat side-address dynamic that hangs over the cab: forward, bright guitar without a stand."},
+    {"c":"SI-12","n":"Hanover Horn Clip","f":6,"w":0.5,"d":"Clip-on condenser for sax and brass: warm bell tone, no honk, full freedom to move."},
+    {"c":"SI-13","n":"Hanover Overhead","f":6,"w":0.5,"d":"Compact overhead condenser for the road: linear cymbals and a quiet noise floor."},
+    {"c":"SI-14","n":"Vienna Kick Active","f":6,"w":0.5,"d":"Large kick dynamic with an output transformer: vintage thump and a modern click in one body."},
+    {"c":"SI-15","n":"Vienna Horn Clip","f":6,"w":0.55,"d":"Bright Austrian clip-on for brass and reeds: crisp key work and an easy cut in a big band."},
+    {"c":"SI-16","n":"Vienna Attack","f":6,"w":0.5,"d":"The small condenser with the hard, glassy edge: hi-hat, ride and strummed guitar on stage."},
+    {"c":"SI-17","n":"Oregon Kick","f":6,"w":0.5,"d":"The finished-sounding kick mic: sub, click and nothing in between. Metal, rock, worship."},
+    {"c":"SI-18","n":"Oregon Tom","f":6,"w":0.7,"d":"Compact hypercardioid with a bass bump: thick rack toms and congas, loud guitar cabs."},
+    {"c":"SI-19","n":"Oregon Floor","f":6,"w":0.7,"d":"Extended-low hypercardioid: floor toms, bass cabs, baritone sax and low brass."},
+    {"c":"SI-20","n":"Oregon Snare","f":6,"w":0.5,"d":"Rugged all-round instrument dynamic: a snare with weight and an amp with bite."},
+    {"c":"SI-21","n":"Minnesota Kick","f":6,"w":0.63,"d":"American supercardioid kick dynamic: a mid cut done in the acoustics and a low, slappy attack."},
+    {"c":"SI-22","n":"Heilbronn Snare","f":6,"w":0.72,"d":"Small hypercardioid dynamic with a refined top: the quiet favorite for snare and hi-hat."},
+    {"c":"SI-23","n":"Heilbronn Boundary","f":6,"w":0.35,"d":"Flat plate for kick and cajon: low push, quick beater and a softer scoop than its rivals."},
+    {"c":"SI-24","n":"Heilbronn Gooseneck","f":6,"w":0.55,"d":"Gooseneck condenser with a drum clamp: attack and shell tone for toms and percussion."},
+    {"c":"SI-25","n":"Danish Clip","f":6,"w":0.63,"d":"The clip-on for strings, piano and horns: precise and natural, with well-behaved bleed."},
+    {"c":"SI-26","n":"Danish Twin","f":6,"w":0.5,"d":"Twin-diaphragm compact cardioid: very fast transients for overheads, amps and percussion."},
+    {"c":"SI-27","n":"Danish Kick","f":6,"w":0.5,"d":"A condenser that takes a kick from inside: the real drum, not a scooped picture of it."},
+    {"c":"SI-28","n":"Machida Dual Kick","f":6,"w":0.5,"d":"Condenser and dynamic elements in one shell, in phase: beater from one, weight from the other."},
+    {"c":"SI-29","n":"Machida Overhead","f":6,"w":0.5,"d":"Large-element pencil for overheads: smooth cymbals with real tom body underneath."},
+    {"c":"SI-30","n":"Milford Drum","f":6,"w":0.5,"d":"Time-true cardioid from a measurement maker: the kit as it stands, with an instant attack."},
+    {"c":"SI-31","n":"Burbank Stage Ribbon","f":6,"w":1,"d":"Ribbon toughened for touring: thick, smooth guitar cabs and brass with no fizz."},
+    {"c":"SI-32","n":"Elkhart Plate","f":6,"w":0.1,"d":"Pressure-zone plate under a piano lid or on the stage floor: no comb filtering, wide pickup."}
   ];
-  var FAMS = ["LC", "SC", "DM", "RM", "SR"];
+  var FAMS = ["LC", "SC", "DM", "RM", "SR", "SV", "SI"];
   // the locker lists the mics by family and code; i stays the parameter's index
   var ORDER = MODELS.map(function (m, i) { return i; }).sort(function (a, b) {
     return MODELS[a].f - MODELS[b].f || (MODELS[a].c < MODELS[b].c ? -1 : 1);
@@ -2431,13 +2498,15 @@ getControlParameterIndex_fn = function(element) {
     });
   }
 
-  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR"];
+  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR", "ctl-chipSV", "ctl-chipSI"];
   bindChip("ctl-chipAll", function () { filter = "all"; setChipActive(catIds, "ctl-chipAll"); renderLocker(); });
   bindChip("ctl-chipLC",  function () { filter = "LC";  setChipActive(catIds, "ctl-chipLC"); renderLocker(); });
   bindChip("ctl-chipSC",  function () { filter = "SC";  setChipActive(catIds, "ctl-chipSC"); renderLocker(); });
   bindChip("ctl-chipDM",  function () { filter = "DM";  setChipActive(catIds, "ctl-chipDM"); renderLocker(); });
   bindChip("ctl-chipRM",  function () { filter = "RM";  setChipActive(catIds, "ctl-chipRM"); renderLocker(); });
   bindChip("ctl-chipSR",  function () { filter = "SR";  setChipActive(catIds, "ctl-chipSR"); renderLocker(); });
+  bindChip("ctl-chipSV",  function () { filter = "SV";  setChipActive(catIds, "ctl-chipSV"); renderLocker(); });
+  bindChip("ctl-chipSI",  function () { filter = "SI";  setChipActive(catIds, "ctl-chipSI"); renderLocker(); });
   setChipActive(catIds, "ctl-chipAll");
 
   /* ---- backend bindings --------------------------------------------------- */
@@ -2637,6 +2706,15 @@ getControlParameterIndex_fn = function(element) {
       micModelState.setChoiceIndex(27);            // DM-08 Amp Classic '80s
       patternState.setNormalisedValue(0.5);
       getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      oacEnableState.setValue(false);
+    });
+
+    bindChip("ctl-chipStage", function () {
+      micModelState.setChoiceIndex(65);            // SV-01 Chicago Ball
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      getSlider("proximityEQ").setNormalisedValue(0.5);
+      getCombo("lowCut").setChoiceIndex(1);
       oacEnableState.setValue(false);
     });
 
