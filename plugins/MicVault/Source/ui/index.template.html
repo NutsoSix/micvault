@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicVault</title>
+<!-- webview-008: ALL JavaScript and CSS inline - external files fail silently -->
+<style>
+/*__APC_CORE__*/
+</style>
+<style>
+/* ---- MicVault token overrides (Amber Signal, from v1-ui-map.json) ---- */
+:root {
+  --cols: 62.5;
+  --rows: 38.75;
+  --apc-letterbox: var(--plate);
+
+  --plate:      #101014;
+  --plate-2:    #1A1A1F;
+  --surface:    #101014;
+  --surface-hi: #292930;
+  --inset:      #0A0A0D;
+  --rule:       #3A3A45;
+  --rule-2:     #2A2A33;
+  --ink:        #F0F0F5;
+  --ink-2:      #A0A0A5;
+  --accent:     #FFC300;
+  --accent-dim: #8A6A00;
+  --accent-cyan:#00FFF0;
+  --grip-ink:   #4a4a55;
+  --font-ui:    "Roboto Mono", ui-monospace, monospace;
+}
+/*__APC_COMPONENTS__*/
+
+/* ---- MicVault custom parts (declared as custom controls in the ui-map) ---- */
+/* mic locker (custom: mic-locker) */
+#ctl-micLocker.mv-locker {
+  display: flex; flex-direction: column; gap: .0625rem;
+  background: var(--inset);
+  border: 1px solid var(--rule-2); border-radius: var(--r-control);
+  box-shadow: var(--sh-recess);
+  padding: .25rem; overflow-y: auto; overflow-x: hidden;
+}
+#ctl-micLocker.mv-locker::-webkit-scrollbar { width: .25rem; }
+#ctl-micLocker.mv-locker::-webkit-scrollbar-thumb { background: var(--rule); border-radius: .125rem; }
+.mv-row {
+  display: flex; align-items: center; gap: .3rem;
+  background: transparent; border: 1px solid transparent;
+  border-radius: .125rem; padding: .16rem .28rem;
+  color: var(--ink-2); font-family: var(--font-ui);
+  font-size: .55rem; font-weight: 500; letter-spacing: .04em;
+  cursor: pointer; text-align: left; flex: none;
+  justify-content: flex-start; width: 100%; box-sizing: border-box;
+}
+.mv-row:hover { background: var(--surface-hi); color: var(--ink); }
+.mv-row-active, .mv-row-active:hover {
+  background: var(--accent); color: var(--plate); font-weight: 600;
+}
+.mv-row-code { width: 3.4rem; flex: none; font-weight: 600; }
+.mv-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* model info panel (custom: mic-info) */
+#ctl-micInfo.mv-info {
+  display: flex; flex-direction: column; gap: .25rem;
+  background: var(--inset);
+  border: 1px solid var(--rule-2); border-radius: var(--r-control);
+  box-shadow: var(--sh-recess);
+  padding: .45rem .55rem; overflow: hidden;
+}
+.mv-info-title { color: var(--accent); font-weight: 600; font-size: .68rem; letter-spacing: .08em; }
+.mv-info-body  { color: var(--ink-2); font-size: .56rem; line-height: 1.45; overflow: auto; }
+
+#ctl-brand {
+  display: flex; align-items: center;
+  font-size: 1.25rem; font-weight: 700; letter-spacing: .16em; color: var(--accent);
+}
+.apc-section > .apc-sec-tag { top: 0; line-height: 1.1; }
+.apc-knob-pointer::before { background: var(--accent); }
+#ctl-native, .apc-chip { white-space: nowrap; }
+
+/* knob value readout */
+.apc-knob-value {
+  font-size: .55rem; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums; margin-top: .1rem;
+}
+
+/* active category chip */
+.mv-chip-active, .mv-chip-active:hover {
+  background: var(--accent); color: var(--plate);
+  border-color: var(--accent);
+}
+
+/* OAC AUTO dims the distance knobs */
+.mv-dim { opacity: .4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="apc-plate">
+    <div class="apc-cell apc-section" id="sec-mast" style="left:0rem;top:0rem;width:62.5rem;height:4rem;"><span class="apc-sec-tag"></span></div>
+    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 64 MICS</span></div>
+    <div class="apc-cell apc-section" id="sec-radar" style="left:16.5rem;top:4.5rem;width:20rem;height:29rem;"><span class="apc-sec-tag">POLAR PATTERN</span></div>
+    <div class="apc-cell apc-section" id="sec-voicing" style="left:37rem;top:4.5rem;width:18.5rem;height:29rem;"><span class="apc-sec-tag">VOICING</span></div>
+    <div class="apc-cell apc-section" id="sec-oac" style="left:0rem;top:34rem;width:62.5rem;height:4.75rem;"><span class="apc-sec-tag">OFF-AXIS CORRECTION</span></div>
+    <div class="apc-cell apc-ctl-label" id="ctl-brand" style="left:1rem;top:0.75rem;width:10rem;height:2.5rem;">MICVAULT</div>
+    <div class="apc-cell apc-screen" id="ctl-modelScreen" data-param="micModel" style="left:12rem;top:0.75rem;width:20rem;height:2.5rem;">LC-01 GOLD BOTTLE</div>
+    <button class="apc-cell apc-chip" id="ctl-chipAll" style="left:33.25rem;top:1rem;width:3.25rem;height:2rem;">ALL</button>
+    <button class="apc-cell apc-chip" id="ctl-chipLC" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSC" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDM" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipRM" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSR" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <div class="apc-cell apc-flip" id="ctl-micLocker" style="left:0.5rem;top:5.25rem;width:15.5rem;height:28.25rem;"></div>
+    <div class="apc-cell apc-well" id="ctl-polarRadar" style="left:17rem;top:5.25rem;width:19rem;height:19rem;"><canvas data-fit="fit_polarRadar"></canvas></div>
+    <div class="apc-cell apc-flip" id="ctl-micInfo" style="left:17rem;top:25rem;width:19rem;height:8.25rem;"></div>
+    <div class="apc-cell apc-knob" id="ctl-pattern" data-param="pattern" style="left:37.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PATTERN</div></div>
+    <div class="apc-cell apc-knob" id="ctl-axis" data-param="axis" style="left:43.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">AXIS °</div></div>
+    <div class="apc-cell apc-knob" id="ctl-proximityEQ" data-param="proximityEQ" style="left:49.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PROX EQ</div></div>
+    <div class="apc-cell apc-flip" id="ctl-lowCut" data-param="lowCut" style="left:37.5rem;top:12.5rem;width:5rem;height:6rem;"><button class="apc-flip-cap"><span class="apc-flip-value">OFF</span></button><div class="apc-ctl-label">LOW CUT</div></div>
+    <div class="apc-cell apc-knob" id="ctl-pad" data-param="pad" style="left:43.5rem;top:12.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PAD</div></div>
+    <div class="apc-cell apc-knob" id="ctl-outputGain" data-param="outputGain" style="left:49.5rem;top:12.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">OUTPUT</div></div>
+    <button class="apc-cell apc-chip" id="ctl-native" title="Set PATTERN to this microphone's own pattern" style="left:37.5rem;top:21rem;width:5rem;height:2rem;">NATIVE</button>
+    <div class="apc-cell apc-knob" id="ctl-colour" data-param="colour" style="left:43.5rem;top:19.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">COLOR</div></div>
+    <button class="apc-cell apc-psw" id="ctl-phaseInvert" data-param="phaseInvert" aria-checked="false" style="left:49.5rem;top:21rem;width:5rem;height:1.75rem;"><span class="led"></span><span>PHASE</span></button>
+    <div class="apc-cell apc-fader" id="ctl-mix" data-param="mix" style="left:56rem;top:5.5rem;width:5rem;height:19rem;"><div class="apc-fader-track"><div class="apc-fader-cap"></div></div><div class="apc-ctl-label">MIX</div></div>
+    <div class="apc-cell apc-well" id="ctl-outputMeter" style="left:56rem;top:25.5rem;width:5rem;height:6.5rem;"><canvas data-fit="fit_outputMeter"></canvas></div>
+    <button class="apc-cell apc-psw" id="ctl-oacEnable" data-param="oacEnable" aria-checked="false" style="left:1.5rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>IN</span></button>
+    <button class="apc-cell apc-psw" id="ctl-oacAuto" data-param="oacAuto" aria-checked="false" style="left:7rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>AUTO</span></button>
+    <button class="apc-cell apc-psw" id="ctl-oacReverse" data-param="oacReverse" aria-checked="false" style="left:12.5rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>REV</span></button>
+    <div class="apc-cell apc-knob" id="ctl-oacPattern" data-param="oacPattern" style="left:18.5rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PATTERN</div></div>
+    <div class="apc-cell apc-knob" id="ctl-onDist" data-param="onDist" style="left:23.75rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">ON DIST</div></div>
+    <div class="apc-cell apc-knob" id="ctl-offDist" data-param="offDist" style="left:29rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">OFF DIST</div></div>
+    <button class="apc-cell apc-chip" id="ctl-chipVocals" style="left:34.5rem;top:35.5rem;width:4.5rem;height:2rem;">VOCALS</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDrums" style="left:39.5rem;top:35.5rem;width:4.5rem;height:2rem;">DRUMS</button>
+    <button class="apc-cell apc-chip" id="ctl-chipVoiceover" style="left:44.5rem;top:35.5rem;width:4.75rem;height:2rem;">VOICE-OVER</button>
+    <button class="apc-cell apc-chip" id="ctl-chipGuitar" style="left:49.75rem;top:35.5rem;width:4.5rem;height:2rem;">GUITAR</button>
+    <div class="apc-cell apc-grip" id="ctl-resizeGrip" style="left:59.25rem;top:35.75rem;width:3rem;height:2.75rem;" title="Drag to resize"></div>
+</div>
+<script>
+/*__JUCE_INTEROP__*/
+</script>
+<script>
+/*__APC_FIT__*/
+</script>
+<script>
+/* MicVault UI application — classic script, all inline (webview-008). */
+(function () {
+  "use strict";
+
+  /* ---- catalog mirror (keep in sync with Source/CatalogData.h) ---- */
+  var MODELS = [
+/*__MODELS__*/
+  ];
+  var FAMS = ["LC", "SC", "DM", "RM", "SR"];
+  // the locker lists the mics by family and code; i stays the parameter's index
+  var ORDER = MODELS.map(function (m, i) { return i; }).sort(function (a, b) {
+    return MODELS[a].f - MODELS[b].f || (MODELS[a].c < MODELS[b].c ? -1 : 1);
+  });
+
+  var hasJuce = typeof window.__JUCE__ !== "undefined"
+             && typeof window.__JUCE__.initialisationData !== "undefined";
+  var Juce = window.Juce || {};
+
+  /* ---- reactive snapshot (used for radar + locker when no backend yet) ---- */
+  var ui = { pattern: 0.5, oacPattern: 0.5, oacEnable: false, oacReverse: false, model: 0 };
+  var radarHandle = null, radarPending = false;
+  function scheduleRadar() {
+    if (radarPending) return;
+    radarPending = true;
+    requestAnimationFrame(function () {
+      radarPending = false;
+      if (radarHandle && radarHandle.refit) radarHandle.refit();
+    });
+  }
+
+  function fmtHelpers() {
+    var distN = function (m) { return (m - 0.1) / 4.9; };
+    var distOff = function (m) { return (m - 0.1) / 9.9; };
+    return { distN: distN, distOff: distOff };
+  }
+  var fmt = fmtHelpers();
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.APC) APC.mountKit(document);
+    mountRadar();
+    mountMeter();
+
+    var host = document.getElementById("ctl-micLocker");
+    host.classList.add("mv-locker");
+    var info = document.getElementById("ctl-micInfo");
+    info.classList.add("mv-info");
+
+    renderLocker();
+    renderInfo(0);
+    if (hasJuce) bindBackend();
+    else { renderLocker(); updateModelScreen(0); }
+  });
+
+  /* ---- polar radar ------------------------------------------------------ */
+  function mountRadar() {
+    var well = document.getElementById("ctl-polarRadar");
+    var cv = well.querySelector("canvas");
+    radarHandle = APC.fitCanvas(cv, drawRadar);
+  }
+
+  function patternCurve(w, reversed) {
+    // returns r(phi) in [0..1] magnitude and sign, phi measured from front (up)
+    var we = reversed ? -w : w;
+    return function (phi) {
+      return (1 - w) + we * Math.cos(phi);
+    };
+  }
+
+  function drawRadar(ctx, w, h) {
+    var st = getComputedStyle(document.documentElement);
+    var ink2 = st.getPropertyValue("--ink-2").trim() || "#a0a0a5";
+    var accent = st.getPropertyValue("--accent").trim() || "#FFC300";
+    var rule = st.getPropertyValue("--rule").trim() || "#3a3a45";
+
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * 0.42;
+
+    // concentric rings
+    ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.setLineDash([]);
+    [0.25, 0.5, 0.75, 1.0].forEach(function (k) {
+      ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+
+    function drawCurve(rf, color, dash, lw) {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+      [false, true].forEach(function (negative) {
+        ctx.beginPath();
+        var started = false;
+        for (var i = 0; i <= 240; i++) {
+          var phi = (i / 240) * Math.PI * 2;
+          var r = rf(phi);
+          if ((r < 0) !== negative) { started = false; continue; }
+          var rr = R * Math.abs(r);
+          var x = cx + Math.sin(phi) * rr;
+          var y = cy - Math.cos(phi) * rr;
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+
+    // ghost: model native pattern
+    var m = MODELS[ui.model] || MODELS[0];
+    drawCurve(patternCurve(m.w, false), "rgba(160,160,165,0.45)", [3, 4], 1);
+
+    // active pattern
+    drawCurve(patternCurve(ui.pattern, ui.oacReverse && ui.oacEnable ? false : ui.oacReverse), accent, [], 1.75);
+
+    // correction target (dashed) when IN engaged
+    if (ui.oacEnable)
+      drawCurve(patternCurve(ui.oacPattern, ui.oacReverse), accent, [5, 4], 1.25);
+  }
+
+  /* ---- output meter ------------------------------------------------------ */
+  var meterHold = [0, 0], meterVal = [0, 0];
+  function mountMeter() {
+    var well = document.getElementById("ctl-outputMeter");
+    var cv = well.querySelector("canvas");
+    var meter = APC.fitCanvas(cv, function (ctx, w, h) { drawMeter(ctx, w, h); });
+    if (hasJuce && Juce.getNativeFunction) {
+      var getMeter = Juce.getNativeFunction("getMeterLevel");
+      (function poll() {
+        getMeter().then(function (res) {
+          if (res) {
+            meterVal[0] = Math.max(0, Math.min(1, res.l || 0));
+            meterVal[1] = Math.max(0, Math.min(1, res.r || 0));
+            if (meter && meter.refit) meter.refit();
+          }
+        }).catch(function () {});
+        setTimeout(poll, 50);
+      })();
+    }
+  }
+
+  function drawMeter(ctx, w, h) {
+    var st = getComputedStyle(document.documentElement);
+    var accent = st.getPropertyValue("--accent").trim() || "#FFC300";
+    var cyan = st.getPropertyValue("--accent-cyan").trim() || "#00FFF0";
+    var rule = st.getPropertyValue("--rule").trim() || "#3a3a45";
+    ctx.clearRect(0, 0, w, h);
+    var pad = w * 0.22;
+    var bw = (w - pad * 2 - 2) / 2;
+    for (var ch = 0; ch < 2; ch++) {
+      meterHold[ch] = Math.max(meterVal[ch], meterHold[ch] * 0.985);
+      var x = pad + ch * (bw + 2);
+      var bh = (h - 4) * meterHold[ch];
+      var grad = ctx.createLinearGradient(0, h - 2, 0, 2);
+      grad.addColorStop(0, accent); grad.addColorStop(0.75, accent); grad.addColorStop(1, cyan);
+      ctx.fillStyle = rule;
+      ctx.fillRect(x, 2, bw, h - 4);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, h - 2 - bh, bw, bh);
+    }
+  }
+
+  /* ---- locker + info + screen ------------------------------------------- */
+  var currentIdx = 0, filter = "all";
+
+  function renderLocker() {
+    var host = document.getElementById("ctl-micLocker");
+    if (!host) return;
+    host.innerHTML = "";
+    ORDER.forEach(function (i) {
+      var m = MODELS[i];
+      if (filter !== "all" && FAMS[m.f] !== filter) return;
+      var row = document.createElement("button");
+      row.className = "mv-row" + (i === currentIdx ? " mv-row-active" : "");
+      var code = document.createElement("span");
+      code.className = "mv-row-code"; code.textContent = m.c;
+      var name = document.createElement("span");
+      name.className = "mv-row-name"; name.textContent = m.n;
+      row.appendChild(code); row.appendChild(name);
+      row.addEventListener("click", function () {
+        if (micModelState) micModelState.setChoiceIndex(i);
+      });
+      host.appendChild(row);
+    });
+  }
+
+  function renderInfo(i) {
+    var info = document.getElementById("ctl-micInfo");
+    if (!info) return;
+    var m = MODELS[i] || MODELS[0];
+    info.innerHTML = "";
+    var t = document.createElement("div");
+    t.className = "mv-info-title"; t.textContent = m.c + "  " + m.n + "  \u2022  " + FAMS[m.f];
+    var b = document.createElement("div");
+    b.className = "mv-info-body"; b.textContent = m.d;
+    info.appendChild(t); info.appendChild(b);
+  }
+
+  function updateModelScreen(i) {
+    var m = MODELS[i] || MODELS[0];
+    var el = document.getElementById("ctl-modelScreen");
+    if (el) el.textContent = m.c + " " + m.n.toUpperCase();
+  }
+
+  function selectModel(i) {
+    if (i === currentIdx) return;
+    currentIdx = i; ui.model = i;
+    var host = document.getElementById("ctl-micLocker"), top = host ? host.scrollTop : 0;
+    renderLocker(); renderInfo(i); updateModelScreen(i); scheduleRadar();
+    if (host) {
+      host.scrollTop = top;
+      var row = host.querySelector(".mv-row-active");
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  /* ---- category + preset chips ------------------------------------------- */
+  function bindChip(id, fn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", fn);
+  }
+
+  function setChipActive(ids, activeId) {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle("mv-chip-active", id === activeId);
+    });
+  }
+
+  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR"];
+  bindChip("ctl-chipAll", function () { filter = "all"; setChipActive(catIds, "ctl-chipAll"); renderLocker(); });
+  bindChip("ctl-chipLC",  function () { filter = "LC";  setChipActive(catIds, "ctl-chipLC"); renderLocker(); });
+  bindChip("ctl-chipSC",  function () { filter = "SC";  setChipActive(catIds, "ctl-chipSC"); renderLocker(); });
+  bindChip("ctl-chipDM",  function () { filter = "DM";  setChipActive(catIds, "ctl-chipDM"); renderLocker(); });
+  bindChip("ctl-chipRM",  function () { filter = "RM";  setChipActive(catIds, "ctl-chipRM"); renderLocker(); });
+  bindChip("ctl-chipSR",  function () { filter = "SR";  setChipActive(catIds, "ctl-chipSR"); renderLocker(); });
+  setChipActive(catIds, "ctl-chipAll");
+
+  /* ---- backend bindings --------------------------------------------------- */
+  var micModelState = null, patternState = null, oacEnableState = null, oacAutoState = null;
+
+  function bindKnob(id, state, fmtFn) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return null;
+    var dial = el.querySelector(".apc-knob-dial");
+    var pointer = dial.querySelector(".apc-knob-pointer");
+    var val = document.createElement("div");
+    val.className = "apc-knob-value";
+    el.insertBefore(val, el.querySelector(".apc-ctl-label"));
+
+    function render() {
+      var n = state.getNormalisedValue();
+      pointer.style.transform = "rotate(" + (-135 + 270 * n) + "deg)";
+      val.textContent = fmtFn(n, state);
+    }
+    render();
+    state.valueChangedEvent.addListener(render);
+
+    var drag = null;
+    dial.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      drag = { y: e.clientY, n: state.getNormalisedValue() };
+      try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+      state.sliderDragStarted(); e.preventDefault();
+    });
+    dial.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dy = drag.y - e.clientY;
+      var speed = e.shiftKey ? 0.0012 : 0.005;
+      var n = Math.min(1, Math.max(0, drag.n + dy * speed));
+      state.setNormalisedValue(n);
+      render();
+    });
+    function endDrag() {
+      if (!drag) return;
+      drag = null; state.sliderDragEnded();
+    }
+    dial.addEventListener("pointerup", endDrag);
+    dial.addEventListener("pointercancel", endDrag);
+    return state;
+  }
+
+  function bindFader(id, state, fmtFn) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return null;
+    var cap = el.querySelector(".apc-fader-cap");
+    var val = document.createElement("div");
+    val.className = "apc-knob-value";
+    el.insertBefore(val, el.querySelector(".apc-ctl-label"));
+
+    function render() {
+      var n = state.getNormalisedValue();
+      cap.style.top = (10 + (1 - n) * 80) + "%";
+      val.textContent = fmtFn(n, state);
+    }
+    render();
+    state.valueChangedEvent.addListener(render);
+
+    var drag = null;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      drag = { y: e.clientY, n: state.getNormalisedValue() };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      state.sliderDragStarted(); e.preventDefault();
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dy = drag.y - e.clientY;
+      var n = Math.min(1, Math.max(0, drag.n + dy * 0.004));
+      state.setNormalisedValue(n);
+      render();
+    });
+    function endDrag() { if (!drag) return; drag = null; state.sliderDragEnded(); }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+    return state;
+  }
+
+  function bindPsw(id, state, onChange) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return state;
+    function render() {
+      el.setAttribute("aria-checked", state.getValue() ? "true" : "false");
+      if (onChange) onChange(state.getValue());
+    }
+    el.addEventListener("click", function () { state.setValue(!state.getValue()); });
+    state.valueChangedEvent.addListener(render);
+    render();
+    return state;
+  }
+
+  function bindFlip(id, state) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return state;
+    var span = el.querySelector(".apc-flip-value");
+    function render() {
+      var i = state.getChoiceIndex();
+      span.textContent = (state.properties.choices && state.properties.choices[i]) || "-";
+    }
+    el.addEventListener("click", function () {
+      var n = state.properties.choices.length;
+      state.setChoiceIndex((state.getChoiceIndex() + 1) % n);
+    });
+    state.valueChangedEvent.addListener(render);
+    state.propertiesChangedEvent.addListener(render);
+    render();
+    return state;
+  }
+
+  function bindComboBoxDisplay(id, state, onIndex) {
+    state.valueChangedEvent.addListener(function () {
+      onIndex(state.getChoiceIndex());
+    });
+    state.propertiesChangedEvent.addListener(function () {
+      onIndex(state.getChoiceIndex());
+    });
+    return state;
+  }
+
+  function bindBackend() {
+    var getSlider = Juce.getSliderState, getToggle = Juce.getToggleState,
+        getCombo = Juce.getComboBoxState;
+
+    micModelState = getCombo("micModel");
+    bindComboBoxDisplay("micModel", micModelState, selectModel);
+    selectModel(micModelState.getChoiceIndex());
+
+    var pct = function (n) { return Math.round(n * 100) + "%"; };
+    patternState = bindKnob("pattern", getSlider("pattern"), function (n) { return pct(n); });
+    bindKnob("axis", getSlider("axis"), function (n) {
+      return Math.round(n * 180) + "\u00B0";
+    });
+    bindKnob("onDist", getSlider("onDist"), function (n, s) {
+      return (Math.round(n * 4.9 * 100) / 100 + 0.1).toFixed(2) + " m";
+    });
+    bindKnob("offDist", getSlider("offDist"), function (n, s) {
+      return (Math.round(n * 9.9 * 100) / 100 + 0.1).toFixed(2) + " m";
+    });
+    bindKnob("proximityEQ", getSlider("proximityEQ"), pct);
+    bindKnob("pad", getSlider("pad"), function (n) {
+      return (Math.round(n * 120 - 120) / 10).toFixed(1) + " dB";
+    });
+    bindKnob("outputGain", getSlider("outputGain"), function (n) {
+      var db = Math.round(n * 480 - 240) / 10;
+      return (db > 0 ? "+" : "") + db.toFixed(1) + " dB";
+    });
+    bindFader("mix", getSlider("mix"), pct);
+    bindKnob("oacPattern", getSlider("oacPattern"), pct);
+    bindKnob("colour", getSlider("colour"), pct);
+    bindPsw("phaseInvert", getToggle("phaseInvert"));
+    bindChip("ctl-native", function () { patternState.setNormalisedValue((MODELS[currentIdx] || MODELS[0]).w); });
+
+    bindFlip("lowCut", getCombo("lowCut"));
+
+    var distKnobs = ["ctl-onDist", "ctl-offDist"];
+    oacEnableState = bindPsw("oacEnable", getToggle("oacEnable"), function (v) { ui.oacEnable = v; scheduleRadar(); });
+    oacAutoState = bindPsw("oacAuto", getToggle("oacAuto"), function (v) {
+      distKnobs.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle("mv-dim", v);
+      });
+    });
+    bindPsw("oacReverse", getToggle("oacReverse"), function (v) { ui.oacReverse = v; scheduleRadar(); });
+
+    patternState.valueChangedEvent.addListener(function () {
+      ui.pattern = patternState.getNormalisedValue(); scheduleRadar();
+    });
+    ui.pattern = patternState.getNormalisedValue();
+
+    // preset chips
+    bindChip("ctl-chipVocals", function () {
+      micModelState.setChoiceIndex(0);
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(0.2));
+      getSlider("proximityEQ").setNormalisedValue(0.5);
+      oacEnableState.setValue(false);
+    });
+    bindChip("ctl-chipDrums", function () {
+      micModelState.setChoiceIndex(28);            // RM-01 BBC Overhead
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(1.0));
+      getSlider("offDist").setNormalisedValue(fmt.distOff(2.0));
+      oacEnableState.setValue(true);
+    });
+    bindChip("ctl-chipVoiceover", function () {
+      micModelState.setChoiceIndex(21);            // DM-02 Ballad Classic
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(0.15));
+      getCombo("lowCut").setChoiceIndex(1);
+      oacEnableState.setValue(false);
+    });
+    bindChip("ctl-chipGuitar", function () {
+      micModelState.setChoiceIndex(27);            // DM-08 Amp Classic '80s
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      oacEnableState.setValue(false);
+    });
+
+    renderLocker();
+  }
+})();
+</script>
+</body>
+</html>

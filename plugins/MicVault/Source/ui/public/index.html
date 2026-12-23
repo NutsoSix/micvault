@@ -1,0 +1,2648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MicVault</title>
+<!-- webview-008: ALL JavaScript and CSS inline - external files fail silently -->
+<style>
+/* =============================================================================
+   apc-core.css — APC UI Layout System (WebView)
+   Scaling contract: authored plate in rem. 1 rem = 1 square grid cell.
+   Vendored per plugin — edit templates/webview/apc-ui/, not the copy.
+   Spec: .agents/rules/ui-layout-system.md
+   ============================================================================= */
+
+/* ---- the two families, bundled (110 KB total, latin subset) ---------------- */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("fonts/inter-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("fonts/inter-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url("fonts/inter-600.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("fonts/jetbrains-mono-400.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url("fonts/jetbrains-mono-500.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  /* --- per-plugin, emitted from ui-map.json (defaults shown) --- */
+  --cols: 50;
+  --rows: 27.5;
+  /* --- design tokens: MIRROR of design_library/apc-minimal/tokens.css (generated) --- */
+  color-scheme: dark;
+
+  /* ---- surfaces ---------------------------------------------------------- */
+  --apc-letterbox: #0B1A22;   /* outside the plate (window letterbox) */
+  --surface:   #0B1A22;       /* page / deepest layer */
+  --plate:     #122935;       /* plugin background - THE material colour */
+  --plate-2:   #1A3644;       /* raised panel / control body */
+  --plate-3:   #224A5A;       /* raised CONTROL body - the approved plate --panel-2 (buttons, fields, segment track) */
+  --wash:      rgba(234, 242, 243, .06);   /* hover wash over a control body (the plate --track) */
+  --inset:     #0E222C;       /* wells: fields, tracks, graph backgrounds */
+
+  /* ---- lines ------------------------------------------------------------- */
+  --rule:      #5A8492;       /* control borders: >= 3:1 on --plate and --plate-2 (WCAG 1.4.11) */
+  --rule-2:    #234250;       /* quiet dividers, grid lines */
+  --grip-ink:  #5A8492;       /* resize gripper */
+
+  /* ---- text -------------------------------------------------------------- */
+  --ink:       #EAF2F3;       /* primary text, pointers, values */
+  --ink-2:     #9FBDC6;       /* labels, secondary text (>= 4.5:1 on --plate) */
+  --ink-3:     #80A1AC;       /* micro labels, units, axis ticks */
+
+  /* ---- signal ------------------------------------------------------------ */
+  --accent:     #FB543D;      /* THE signal colour: value arc, curve, active, focus */
+  --accent-ink: #1A0A08;      /* text/icon on an --accent fill */
+  --accent-text: #FF7B64;     /* accent-coloured TEXT: the signal hue lifted to clear 4.5:1 */
+  --ok:         #5BC7D2;      /* success / energy / meter body / playhead */
+  --ok-text: #5BC7D2; /* success TEXT (night: --ok already clears 4.5:1) */
+  --apc-danger: #FB543D;      /* error, clip, destructive - the limit hue */
+  --apc-danger-text: #FB543D; /* error / destructive TEXT (night: the danger hue already clears 4.5:1) */
+  --apc-focus:  var(--accent);
+  --apc-overlay: rgba(4, 12, 17, .62);
+  /* ---- data / visualisation --------------------------------------------- */
+  --viz-line:   var(--ink);               /* primary curve / waveform */
+  --viz-accent: var(--accent);            /* highlighted curve, nodes */
+  --viz-fill:   rgba(251, 84, 61, .15);   /* area under a curve */
+--viz-grid:   rgba(91, 199, 210, .10);   /* the plate grid: a 10% cyan hairline, not a grey line */
+  --viz-axis:   var(--ink-3);
+  --viz-1: #ED7941; --viz-2: #56B4E9; --viz-3: #009E73; --viz-4: #F0E442;   /* colour-blind-safe series */
+  --meter-ok:   var(--ok);
+  --meter-warn: #ED7941;                  /* the approach zone: the warning hue */
+  --meter-clip: var(--apc-danger);
+  --led-on:     var(--accent);
+  --led-off:    var(--rule-2);
+  --step-off:   var(--inset);
+  --step-on:    var(--accent);
+  --step-accent: var(--ink);
+  --step-playhead: var(--ok);
+
+  /* ---- modulation sources (Okabe-Ito; differ by dash pattern too) ------- */
+  --apc-mod-1: #e69f00; --apc-mod-2: #56b4e9; --apc-mod-3: #009e73; --apc-mod-4: #f0e442;
+  --apc-mod-5: #3d9be0; --apc-mod-6: #d55e00; --apc-mod-7: #cc79a7; --apc-mod-8: #b8b8b8;
+
+  /* ---- shape: rounded 2-3 px, one material with depth ------------------- */
+  --r-control: 2px;
+  --r-panel:   3px;
+  --r-well:    3px;           /* wells echo the panel corner, one step tighter */
+  --r-radio:   2px;           /* the plate uses ONE square mark: a radio is not a circle */
+  --r-led:     1px;           /* lamps are square chips, not dots */
+  --sh-recess: inset 0 1px 0 rgba(255, 255, 255, .05);
+  --sh-raised: 0 1px 2px rgba(4, 12, 17, .55);
+  --sh-knob:   0 3px 7px rgba(4, 12, 17, .55), inset 0 1px 0 rgba(255, 255, 255, .16);
+  --apc-shadow-pop: 0 10px 30px rgba(4, 12, 17, .62);
+  --halo:      rgba(251, 84, 61, .24);    /* the ring a control wears while you drag it */
+  --memory:    #F2B29E;                   /* the ghost of the previous curve */
+  --knob:      #20404F;                   /* the machined face (gradient end) */
+  --stroke:    1px;
+  --stroke-2:  2px;
+  --disabled-opacity: .4;
+  /* ---- type -------------------------------------------------------------- */
+  --font-ui:   "Inter", ui-sans-serif, "Segoe UI", Roboto, Arial, sans-serif;                 /* words */
+  --font-num:  "JetBrains Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;    /* numbers */
+  --font-text: "Inter", ui-sans-serif, "Segoe UI", Roboto, Arial, sans-serif;                 /* sentences */
+  --t-micro:   max(9px, .5rem);
+  --t-label:   max(10px, .625rem);
+  --t-value:   max(11px, .6875rem);
+  --t-readout: max(11px, .75rem);
+  --t-title:   max(12px, .875rem);
+  --t-head:    max(14px, 1.125rem);
+  --label-spacing: .14em;     /* UPPERCASE labels are letter-spaced */
+
+  /* ---- sizing (rem = one grid cell; the kit scales as a whole) ---------- */
+  --ctl-h:     1.5rem;        /* button, field, dropdown, tab height */
+  --ctl-gap:   .375rem;       /* gap between related controls */
+  --pad:       .5rem;         /* panel padding */
+  --knob-size: 3rem;          /* default knob diameter (per-control override: data-size or CSS var) */
+  --knob-arc:  .1875rem;      /* knob value-arc thickness */
+  --track-w:   .25rem;        /* slider / meter track thickness */
+  --thumb:     .75rem;        /* slider thumb length */
+  --check:     1rem;          /* checkbox / radio box */
+  --apc-viz-node: .625rem;    /* graph / envelope node and xypad thumb size */
+  --apc-logo-h:   1.5rem;     /* logo image / mark height */
+}
+
+/* --- day defaults: EQUAL design_library/apc-minimal/tokens.css [data-theme="day"] (same drift test) --- */
+[data-theme="day"] {
+  color-scheme: light;
+--apc-letterbox: #C9D6DA;
+  --surface:   #D3DEE1;
+  --plate:     #E3EAEC;       /* the same plate, re-inked on paper */
+  --plate-2:   #F2F7F8;
+  --plate-3:   #E7EFF1;
+  --wash:      rgba(18, 41, 53, .06);
+  --inset:     #E9F1F2;
+
+  --rule:      #6F8A94;
+  --rule-2:    #DCE6E8;
+  --grip-ink:  #6F8A94;
+
+  --ink:       #122935;       /* the material colour becomes the ink */
+  --ink-2:     #46626E;
+  --ink-3:     #506C79;
+
+  --accent:     #D0442C;      /* the signal, darkened for paper (>= 3:1 as a graphic) */
+  --accent-ink: #FFFFFF;
+  --accent-text: #A6331F;     /* darker still: >= 4.5:1 as text on plate, plate-2, inset */
+  --ok:         #2A8F9B;      /* the energy hue, darkened for paper */
+  --ok-text: #217180; /* success TEXT: >= 4.5:1 on plate, plate-2, inset */
+  --apc-danger: #D0442C;
+  --apc-danger-text: #A6331F; /* error / destructive TEXT: >= 4.5:1 on plate, plate-2, inset */
+  --apc-overlay: rgba(18, 41, 53, .45);
+
+  --viz-fill:   rgba(208, 68, 44, .16);
+  --viz-grid:   rgba(18, 41, 53, .06);    /* day: the same hairline, ink instead of cyan */
+  --viz-1: #C25A28; --viz-2: #0B6FA8; --viz-3: #00765A; --viz-4: #7F7400;
+  --meter-warn: #B0552A;
+
+  --apc-mod-1: #a35f00; --apc-mod-2: #0b6fa8; --apc-mod-3: #00765a; --apc-mod-4: #7f7400;
+  --apc-mod-5: #0072b2; --apc-mod-6: #c24f00; --apc-mod-7: #a8467f; --apc-mod-8: #5a5a5a;
+
+  --sh-recess: inset 0 1px 0 rgba(255, 255, 255, .70);
+  --sh-raised: 0 1px 2px rgba(18, 41, 53, .14);
+  --sh-knob:   0 2px 5px rgba(18, 41, 53, .16), inset 0 1px 0 rgba(255, 255, 255, .90);
+  --apc-shadow-pop: 0 10px 26px rgba(18, 41, 53, .18);
+  --halo:      rgba(208, 68, 44, .20);
+  --knob:      #F7FBFC;
+}
+
+/* --- the scaling engine (do not modify) --- */
+html {
+  font-size: min(calc(100vw / var(--cols)), calc(100vh / var(--rows)));
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--apc-letterbox);
+  font-family: var(--font-ui);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* --- the plate: 1 rem = 1 cell, in BOTH axes --- */
+.apc-plate {
+  position: relative;
+  width:  calc(var(--cols) * 1rem);
+  height: calc(var(--rows) * 1rem);
+  background: var(--plate);
+  overflow: hidden;
+}
+
+/* --- authored-region helpers (composer uses absolute rem cells) ---
+   Specificity must beat component bases like .apc-well{position:relative}. */
+.apc-plate .apc-cell { position: absolute; box-sizing: border-box; }
+.apc-cell { box-sizing: border-box; }
+
+/* --- corner resize gripper (in-page; JUCE corner can't overlay a webview) --- */
+.apc-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  cursor: nwse-resize;
+  touch-action: none;
+  z-index: 90;
+}
+.apc-grip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  background:
+    repeating-linear-gradient(-45deg,
+      var(--grip-ink) 0 1px,
+      transparent 1px calc(.375rem));
+  opacity: .8;
+}
+.apc-grip:hover::before { opacity: 1; }
+
+/* --- section chrome --- */
+.apc-section {
+  position: absolute;
+  box-sizing: border-box;
+  background: var(--plate-2);
+  border: 1px solid var(--rule-2);
+  border-radius: var(--r-panel);
+}
+
+/* --- fixed-mode escape (layout.mode = "fixed"): lock the unit to authored px ---
+   When mode is fixed, the composer emits `html { font-size: <px>px }` after this
+   sheet so rem degenerates to authored px and the window is not resizable.    */
+
+/* --- legibility floors: text that may not shrink below device px --- */
+.apc-micro  { font-size: max(9px, .5rem);  }
+.apc-label  { font-size: max(10px, .625rem); }
+.apc-readout{ font-size: max(11px, .75rem); }
+
+</style>
+<style>
+/* ---- MicVault token overrides (Amber Signal, from v1-ui-map.json) ---- */
+:root {
+  --cols: 62.5;
+  --rows: 38.75;
+  --apc-letterbox: var(--plate);
+
+  --plate:      #101014;
+  --plate-2:    #1A1A1F;
+  --surface:    #101014;
+  --surface-hi: #292930;
+  --inset:      #0A0A0D;
+  --rule:       #3A3A45;
+  --rule-2:     #2A2A33;
+  --ink:        #F0F0F5;
+  --ink-2:      #A0A0A5;
+  --accent:     #FFC300;
+  --accent-dim: #8A6A00;
+  --accent-cyan:#00FFF0;
+  --grip-ink:   #4a4a55;
+  --font-ui:    "Roboto Mono", ui-monospace, monospace;
+}
+/* =============================================================================
+   apc-components.css — APC UI catalog: re-skinned starter set + kit-A / kit-B sections.
+   Flat, square, token-only ("APC Minimal"): no gradients, no shadows, no glow, no bevel.
+   Components are positioned by the composer via `.apc-cell` absolute rem cells.
+   They scale with rem (1 rem = 1 grid cell); no px sizing outside hairlines (--stroke) and
+   legibility floors (--t-* tokens). The widgets added later live in apc-widgets.css.
+   Add new components there only — ad-hoc styled divs are lint defects.
+   ============================================================================= */
+
+/* ==== design conformance (APC Minimal) =============================================================
+   No element of the kit may render with the OS / browser look. This block is the safety net behind the
+   component classes above and in apc-widgets.css: every selector is :where() (specificity 0) and this block sits
+   BEFORE all component rules, so any component class (even a :where() one) overrides it, but a NEW element (a bare <input type="range">, a <select>, a <details>,
+   a scroll box, ...) still comes out flat, square and token-coloured. Guarded by tests/kit-conformance.html
+   (it walks every overlay in night + day and fails on a UA look). Tokens only; no gradients, no shadows. */
+:root { accent-color: var(--accent); }   /* inherits: every form control */
+/* scrollbars: flat, arrowless, token coloured. ::-webkit-scrollbar (Chromium / WebView2, WebKit) gives the full look; engines
+   without it (Firefox) get scrollbar-color / scrollbar-width. Never set scrollbar-color in Chromium: it would switch the custom bar off. */
+::-webkit-scrollbar { width: max(8px, .5rem); height: max(8px, .5rem); background: var(--inset); }
+::-webkit-scrollbar-track { background: var(--inset); }
+::-webkit-scrollbar-thumb { background: var(--rule); border-radius: var(--r-control, 0); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-2); }
+::-webkit-scrollbar-corner { background: var(--inset); }
+::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) {
+  :root { scrollbar-color: var(--rule) var(--inset); }
+  :where(*) { scrollbar-width: thin; }
+}
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* buttons */
+:where(button) {
+  -webkit-appearance: none; appearance: none; font: inherit; color: var(--ink); background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+}
+/* text-like fields, textarea, select */
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="button"], [type="submit"], [type="reset"], [type="image"], [type="color"]), textarea) {
+  -webkit-appearance: none; appearance: none; font: inherit; color: var(--ink); background: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+}
+:where(textarea) { resize: none; }
+:where(input, textarea)::placeholder { color: var(--ink-2); opacity: 1; font-family: inherit; }
+:where(input[type="number"]) { -moz-appearance: textfield; appearance: textfield; }
+:where(input[type="number"])::-webkit-inner-spin-button, :where(input[type="number"])::-webkit-outer-spin-button { -webkit-appearance: none; appearance: none; margin: 0; }
+:where(input[type="search"])::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+:where(input[type="search"])::-webkit-search-cancel-button {   /* the clear "x": a token-coloured square cross instead of the OS button */
+  -webkit-appearance: none; appearance: none; width: .75rem; height: .75rem; margin: 0 0 0 .25rem; cursor: pointer; background: var(--ink-2);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 2L2 1L5 4L8 1L9 2L6 5L9 8L8 9L5 6L2 9L1 8L4 5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 2L2 1L5 4L8 1L9 2L6 5L9 8L8 9L5 6L2 9L1 8L4 5Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:where(input[type="search"])::-webkit-search-cancel-button:hover { background: var(--accent-text); }
+:where(input)::-ms-clear, :where(input)::-ms-reveal { display: none; }
+:where(input):-webkit-autofill { -webkit-text-fill-color: var(--ink); caret-color: var(--ink); transition: background-color 600000s 0s; }
+:where(select) {
+  -webkit-appearance: menulist-button; appearance: menulist-button; font: inherit; color: var(--ink); background-color: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);   /* the OS caret is drawn in `color` */
+}
+:where(option, optgroup) { background-color: var(--inset); color: var(--ink); font-family: var(--font-ui); }
+:where(button, input, select, textarea):disabled { opacity: var(--disabled-opacity, .4); cursor: default; }
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: var(--stroke-2, 2px) solid var(--apc-focus, var(--accent)); outline-offset: 2px; }
+
+/* checkbox / radio: a square box in --check; the tick and the dot are drawn with borders / fills (no OS glyph) */
+:where(input[type="checkbox"], input[type="radio"]) {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; position: relative; flex: none; margin: 0; padding: 0; vertical-align: middle;
+  width: var(--check, 1rem); height: var(--check, 1rem); font: inherit; color: var(--ink); cursor: pointer;
+  background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+}
+:where(input[type="radio"]) { border-radius: var(--r-radio, var(--r-control, 0)); }
+:where(input[type="checkbox"]:hover, input[type="radio"]:hover) { border-color: var(--accent); }
+:where(input[type="checkbox"]:checked, input[type="checkbox"]:indeterminate) { background: var(--accent); }
+:where(input[type="radio"]:checked) { border-color: var(--accent); }
+:where(input[type="checkbox"], input[type="radio"])::after { content: ""; display: none; position: absolute; box-sizing: border-box; }
+:where(input[type="checkbox"]:checked)::after { display: block; left: 50%; top: 46%; width: 28%; height: 56%; border: solid var(--accent-ink, var(--plate)); border-width: 0 var(--stroke-2, 2px) var(--stroke-2, 2px) 0; transform: translate(-50%, -50%) rotate(45deg); }
+:where(input[type="checkbox"]:indeterminate)::after { display: block; left: 50%; top: 50%; width: 60%; height: 0; border: solid var(--accent-ink, var(--plate)); border-width: var(--stroke-2, 2px) 0 0 0; transform: translate(-50%, -50%); }
+:where(input[type="radio"]:checked)::after { display: block; inset: 25%; background: var(--accent); border-radius: inherit; }
+
+/* range slider: the kit's flat slider look - 1px --rule track in --inset, square --accent thumb of --thumb,
+   fill drawn by .apc-range__fill (a wrapper span; see apc-context.js) because WebKit has no track-progress part */
+:where(input[type="range"]) {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; display: block; width: 100%; height: 1.25rem; margin: 0; padding: 0;
+  font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: var(--r-control, 0); cursor: ew-resize;
+}
+:where(input[type="range"])::-webkit-slider-runnable-track {
+  box-sizing: border-box; height: var(--track-w, .25rem); background: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+}
+:where(input[type="range"])::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; box-sizing: border-box; width: var(--thumb, .75rem); height: 1.25rem;
+  margin-top: calc((var(--track-w, .25rem) - 2 * var(--stroke, 1px) - 1.25rem) / 2);
+  background: var(--accent); border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control, 0);
+}
+:where(input[type="range"])::-moz-range-track { box-sizing: border-box; height: var(--track-w, .25rem); background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); }
+:where(input[type="range"])::-moz-range-progress { background: var(--accent); height: calc(var(--track-w, .25rem) - 2 * var(--stroke, 1px)); }
+:where(input[type="range"])::-moz-range-thumb { box-sizing: border-box; width: var(--thumb, .75rem); height: 1.25rem; background: var(--accent); border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control, 0); }
+:where(input[type="range"]:hover)::-webkit-slider-thumb { border-color: var(--ink); }
+:where(input[type="range"]:hover)::-moz-range-thumb { border-color: var(--ink); }
+:where(input[type="range"]:active)::-webkit-slider-thumb { background: var(--ink); border-color: var(--ink); }
+:where(input[type="range"]:active)::-moz-range-thumb { background: var(--ink); border-color: var(--ink); }
+.apc-range { position: relative; display: block; flex: 1; min-width: 4rem; height: 1.25rem; }
+.apc-range::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; box-sizing: border-box; height: var(--track-w, .25rem); margin-top: calc(var(--track-w, .25rem) / -2); background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); }
+.apc-range__fill {
+  position: absolute; top: 50%; pointer-events: none; background: var(--accent);
+  height: calc(var(--track-w, .25rem) - 2 * var(--stroke, 1px)); margin-top: calc((var(--track-w, .25rem) - 2 * var(--stroke, 1px)) / -2);
+  left: calc(var(--thumb, .75rem) / 2 + (100% - var(--thumb, .75rem)) * var(--lo, 0)); width: calc((100% - var(--thumb, .75rem)) * var(--span, 0));
+}
+.apc-range > input[type="range"] { position: relative; }
+.apc-range > input[type="range"]::-webkit-slider-runnable-track { background: transparent; border-color: transparent; }
+.apc-range > input[type="range"]::-moz-range-track { background: transparent; border-color: transparent; }
+.apc-range > input[type="range"]::-moz-range-progress { background: transparent; }
+
+/* progress / meter (native elements, should anyone use them) */
+:where(progress, meter) { -webkit-appearance: none; appearance: none; box-sizing: border-box; height: var(--track-w, .25rem); color: var(--ink); background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); }
+:where(progress)::-webkit-progress-bar { background: var(--inset); }
+:where(progress)::-webkit-progress-value { background: var(--accent); }
+:where(progress)::-moz-progress-bar { background: var(--accent); }
+
+/* disclosure, rules, links, code */
+:where(summary) { list-style: none; cursor: pointer; }
+:where(summary)::-webkit-details-marker { display: none; }
+:where(summary)::before { content: "\25B8"; display: inline-block; width: 1.1em; color: var(--ink-2); }
+:where(details[open] > summary)::before { content: "\25BE"; }
+:where(hr) { height: 0; margin: .25rem 0; border: 0; border-top: var(--stroke, 1px) solid var(--rule-2); }
+:where(a) { color: var(--accent-text); }
+:where(pre, code, kbd, samp) { font-family: var(--font-ui); }
+:where(ul) { list-style-type: square; }   /* square bullets: the design has no round shapes */
+:where(li)::marker { color: var(--ink-2); }
+
+/* ---- knob (rotary) ----------------------------------------------------------
+   <div class="apc-cell apc-knob" data-param="cutoff">
+     <div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div>
+     <div class="apc-knob-label">CUTOFF</div>
+   </div>
+   flat: hairline dial, thin track ring + value arc in --accent + a pointer line  */
+.apc-knob { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.apc-knob-dial {
+  position: relative;
+  flex: 1;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--plate-2), var(--knob));
+  border: var(--stroke, 1px) solid var(--rule);
+  box-shadow: var(--sh-knob);
+}
+.apc-knob-pointer {
+  position: absolute;
+  left: 50%; top: 27%;
+  width: var(--stroke-2, 2px);
+  height: 23%;
+  background: var(--ink);
+  border-radius: 1px;
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(-135deg);
+}
+.apc-knob > .apc-knob-label { order: -1; }   /* name above the dial, value below (the plate's order) */
+.apc-knob-label, .apc-ctl-label {
+  font-family: var(--font-ui);
+  font-size: var(--t-label, max(10px, .625rem));
+  font-weight: 600;
+  letter-spacing: var(--label-spacing, .12em);
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* section frame tag — tiny documentation caption in the section corner */
+.apc-sec-tag {
+  position: absolute; left: .375rem; top: .1875rem;
+  font-size: var(--t-micro, max(9px, .5rem)); font-weight: 600; letter-spacing: var(--label-spacing, .12em);
+  text-transform: uppercase; color: var(--ink-2); opacity: .55;
+  white-space: nowrap; pointer-events: none;
+}
+
+/* ---- detent flip (multiposition selector) -----------------------------------
+   <div class="apc-cell apc-flip" data-param="std"><button class="apc-flip-cap">
+     <span class="apc-flip-value">VU</span></button>
+     <div class="apc-ctl-label">STD</div></div>                                   */
+.apc-flip { display: flex; flex-direction: column; align-items: center; gap: .1875rem; }
+.apc-flip-cap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: var(--w-h, var(--ctl-h, 1.5rem));
+  box-sizing: border-box;
+  margin: 0; padding: 0 .5rem;
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 0);
+  background: var(--plate-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--t-value, max(11px, .6875rem));
+  font-weight: 600;
+  letter-spacing: .06em;
+  cursor: pointer;
+}
+.apc-flip-cap:hover { border-color: var(--accent); }
+.apc-flip-cap:active { background: var(--accent); color: var(--accent-ink, var(--plate)); border-color: var(--accent); }
+
+/* ---- panel switch (binary toggle) -------------------------------------------
+   <button class="apc-cell apc-psw" data-param="bypass" aria-checked="false">
+     <span class="led"></span><span>BYPASS</span></button>
+   flat switch: a square track with a sliding thumb; data-variant="button" = boxed with a square LED */
+.apc-psw {
+  display: flex; align-items: center; justify-content: center;
+  gap: .5rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--t-label, max(10px, .625rem));
+  font-weight: 600;
+  letter-spacing: var(--label-spacing, .12em);
+  cursor: pointer;
+}
+.apc-psw:hover { color: var(--ink); }
+.apc-psw .led {
+  position: relative; flex: none;
+  box-sizing: border-box;
+  width: 2rem; height: 1rem;
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 0);
+  background: var(--inset);
+}
+.apc-psw .led::after {
+  content: ""; position: absolute;
+  top: .125rem; bottom: .125rem; left: .125rem; width: calc(50% - .125rem);
+  border-radius: inherit;
+  background: var(--ink-2);
+}
+.apc-psw:hover .led { border-color: var(--accent); }
+.apc-psw[aria-checked="true"] { color: var(--ink); }
+.apc-psw[aria-checked="true"] .led { border-color: var(--accent); }
+.apc-psw[aria-checked="true"] .led::after { left: 50%; background: var(--accent); }
+.apc-psw--button {
+  min-height: var(--w-h, var(--ctl-h, 1.5rem)); padding: 0 .75rem;
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 0);
+  background: var(--plate-2);
+}
+.apc-psw--button:hover { border-color: var(--accent); }
+.apc-psw--button .led { width: .5rem; height: .5rem; border: 0; background: var(--led-off, var(--rule-2)); }
+.apc-psw--button .led::after { display: none; }
+.apc-psw--button:hover .led { border: 0; }
+.apc-psw--button[aria-checked="true"] { border-color: var(--accent); }
+.apc-psw--button[aria-checked="true"] .led { background: var(--led-on, var(--accent)); border: 0; }
+
+/* ---- fader (linear) ----------------------------------------------------------
+   <div class="apc-cell apc-fader" data-param="gain">
+     <div class="apc-fader-track"><div class="apc-fader-cap"></div></div>
+     <div class="apc-ctl-label">GAIN</div></div>                                 */
+.apc-fader { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
+.apc-fader:not(.apc-fader--h) > .apc-fader-track { margin: calc(var(--thumb, .75rem) / 2) 0; }
+.apc-fader-track {
+  position: relative; flex: 1; width: var(--track-w, .25rem);
+  background: var(--inset);
+  outline: var(--stroke, 1px) solid var(--rule); outline-offset: calc(-1 * var(--stroke, 1px));
+}
+.apc-fader-cap {
+  position: absolute; left: 50%; top: 20%;
+  width: 1.25rem; height: var(--thumb, .75rem);
+  transform: translate(-50%, -50%);
+  background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--ink-2);
+  border-radius: var(--r-control, 0);
+  box-sizing: border-box;
+}
+.apc-fader-cap::after {
+  content: ""; position: absolute; left: .25rem; right: .25rem; top: 50%;
+  height: var(--stroke, 1px); margin-top: calc(var(--stroke, 1px) / -2);
+  background: var(--ink-2);
+}
+
+/* ---- LED screen (readout) ----------------------------------------------------
+   <div class="apc-cell apc-screen" id="read-peak">-00.0</div>                   */
+.apc-screen {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 0);
+  color: var(--ink);                 /* text colour: --accent is a graphics colour (3:1) on light surfaces */
+  font-family: var(--font-ui);
+  font-size: var(--t-readout, max(11px, .75rem));
+  font-weight: 600;
+  letter-spacing: .08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- meter well (canvas slot) -------------------------------------------------
+   <div class="apc-cell apc-well"><canvas id="meter-l"></canvas></div>           */
+.apc-well {
+  position: relative; overflow: hidden;
+  background: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule-2);
+  border-radius: var(--r-control, 0);
+}
+.apc-well canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---- chip (small action button) ------------------------------------------------
+   <button class="apc-cell apc-chip">SET</button>                                 */
+.apc-chip {
+  display: flex; align-items: center; justify-content: center;
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 0);
+  background: var(--plate-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro, max(9px, .5rem));
+  font-weight: 600;
+  letter-spacing: var(--label-spacing, .12em);
+  cursor: pointer;
+}
+.apc-chip:hover { border-color: var(--accent); color: var(--accent-text); }
+
+/* ==== kit-A begin ==============================================================
+   Controls, context panel, help, window chrome. Token-only: every colour comes
+   from the theme tokens (--plate, --ink, --accent, --rule ...). No token fallbacks
+   live here any more: apc-core.css :root carries the night defaults (equal to
+   design_library/apc-minimal/tokens.css) and apc-widgets.css mirrors the day block.
+   kit-B appends its own marked sections to this file; never edit across markers.
+   ============================================================================== */
+
+/* ==== kit-A: shared bits (buttons, hidden fix, focus) ==== */
+:where(.apc-btn) {
+  font: inherit; font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); font-weight: 600;
+  letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; color: var(--ink); background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+  padding: .15rem .5rem; min-height: max(22px, 1.1rem); cursor: pointer;
+}
+:where(.apc-btn):hover { border-color: var(--accent); }
+:where(.apc-btn):active { background: var(--accent); color: var(--accent-ink, var(--plate)); border-color: var(--accent); }
+:where(.apc-btn)[disabled], :where(.apc-btn)[aria-disabled="true"] { opacity: var(--disabled-opacity, .4); cursor: default; }
+:where(.apc-btn)[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, var(--plate)); border-color: var(--accent); }
+:where(.apc-btn--primary) { background: var(--accent); color: var(--accent-ink, var(--plate)); border-color: var(--accent); }
+.apc-btn:focus-visible, .apc-brand__link:focus-visible, .apc-badge:focus-visible, .apc-update-note:focus-visible,
+.apc-readout:focus-visible, .apc-ctl-more:focus-visible, .apc-toast__x:focus-visible, .apc-menu__item:focus-visible,
+.apc-ctx__select:focus-visible, .apc-route input:focus-visible, .apc-grip:focus-visible, .apc-entry:focus-visible,
+.apc-sel-step:focus-visible {
+  outline: var(--stroke-2, 2px) solid var(--apc-focus, var(--accent)); outline-offset: 2px;
+}
+.apc-ctl-more[hidden], .apc-mod-dot[hidden], .apc-readout[hidden], .apc-tooltip[hidden], .apc-grip__badge[hidden],
+.apc-badge[hidden], .apc-update-note[hidden], .apc-theme-switch[hidden], .apc-help-btn[hidden] { display: none !important; }
+
+/* ==== kit-A: controls (knob, slider, selector, toggle) ==== */
+.apc-ctl { -webkit-tap-highlight-color: transparent; touch-action: none; -webkit-user-select: none; user-select: none; }
+.apc-ctl:not(.apc-cell) { position: relative; }
+.apc-ctl--knob, .apc-ctl--slider { cursor: ns-resize; }
+.apc-ctl--slider.apc-fader--h { cursor: ew-resize; }
+.apc-ctl--toggle, .apc-ctl--selector { cursor: pointer; }
+.apc-ctl:focus-visible { outline: var(--stroke-2, 2px) solid var(--apc-focus, var(--accent)); outline-offset: 2px; border-radius: var(--r-control, 0); }
+.apc-ctl[aria-disabled="true"] { opacity: var(--disabled-opacity, .4); }
+.apc-ctl.is-disabled { pointer-events: none; cursor: default; }
+.apc-ctl[aria-invalid="true"] .apc-knob-label, .apc-ctl[aria-invalid="true"] .apc-ctl-label { color: var(--apc-danger-text, var(--apc-danger)); }
+.apc-ctl[aria-invalid="true"] .apc-knob-dial, .apc-ctl[aria-invalid="true"] .apc-flip-cap, .apc-ctl[aria-invalid="true"] .led { border-color: var(--apc-danger); }
+.apc-ctl[data-readout-pos="above"] > .apc-readout { order: -1; }
+
+/* knob: ring (ticks, track, value arc, modulation arcs, live marker) around the dial.
+   Track and value arc use a non-scaling stroke so the token widths (--stroke, --knob-arc) are screen sizes. */
+.apc-knob-wrap { position: relative; flex: 1 1 0; min-height: 0; aspect-ratio: 1; }
+.apc-knob-wrap > .apc-knob-dial { position: absolute; inset: 12%; flex: none; aspect-ratio: auto; }
+.apc-ctl--knob:not(.apc-cell) { display: inline-flex; }
+.apc-ctl--knob:not(.apc-cell) .apc-knob-wrap, .apc-ctl--knob[data-size] .apc-knob-wrap { flex: none; width: var(--knob-size, 3rem); height: var(--knob-size, 3rem); }
+.apc-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.apc-ring__track { fill: none; stroke: var(--rule); stroke-width: var(--knob-arc, .1875rem); vector-effect: non-scaling-stroke; }
+.apc-ring__value { fill: none; stroke: var(--accent); stroke-width: var(--knob-arc, .1875rem); stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.apc-ring__route { fill: none; stroke-width: 2.4; stroke-linecap: butt; }
+.apc-ring__route.is-bypassed { opacity: .35; }
+.apc-ring__sum { stroke: var(--ink); }   /* ONE band = summed reach of all active modulation routes */
+.apc-ring__marker { fill: var(--ink); stroke: var(--plate); stroke-width: 1; }
+.apc-ring__tick { stroke: var(--ink-2); stroke-width: var(--stroke, 1px); vector-effect: non-scaling-stroke; }
+.apc-ctl--knob:hover .apc-knob-dial { border-color: var(--ink-2); }
+.apc-ctl--knob:active .apc-knob-dial { border-color: var(--accent); }
+.apc-glide .apc-knob-pointer { transition: transform .15s ease-out; }
+.apc-glide .apc-fader-cap { transition: top .15s ease-out, left .15s ease-out; }
+
+/* value readout + inline entry */
+.apc-readout {
+  font: inherit; font-family: var(--font-num); font-size: var(--t-value, max(11px, .6875rem)); font-weight: 600;
+  font-variant-numeric: tabular-nums; color: var(--ink); background: transparent;
+  border: var(--stroke, 1px) solid transparent; border-radius: var(--r-control, 0); padding: 0 .25rem; min-width: 3.5em;
+  text-align: center; cursor: text; white-space: nowrap;
+}
+.apc-readout:hover { border-color: var(--rule); background: var(--inset); }
+.apc-readout__u { color: var(--ink-2); font-weight: 400; }
+.apc-entry {
+  box-sizing: border-box; font: inherit; font-family: var(--font-num); font-size: var(--t-value, max(11px, .6875rem)); font-weight: 600;
+  width: 100%; min-width: 4.5rem; text-align: center; color: var(--ink); background: var(--inset);
+  border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control, 0); padding: 0 .25rem;
+}
+.apc-entry--float { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 5; width: auto; }
+.apc-entry.apc-invalid, .apc-route__lim.apc-invalid { border-color: var(--apc-danger); outline: var(--stroke-2, 2px) solid var(--apc-danger); outline-offset: 0; animation: apc-flash .5s ease-out; }
+@keyframes apc-flash { from { outline-offset: .3rem; } to { outline-offset: 0; } }
+.apc-hint {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); z-index: 6; white-space: nowrap; pointer-events: none;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+  padding: .1rem .35rem; font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem));
+}
+
+/* modulation indicator dot by the label, "⋯" options affordance (visible on hover/focus, touch-friendly) */
+.apc-mod-dot { display: inline-block; width: .4em; height: .4em; margin-left: .4em; border-radius: var(--r-led, var(--r-control, 0)); vertical-align: middle; }
+.apc-ctl-more {
+  position: absolute; top: 0; right: 0; z-index: 4; box-sizing: border-box; padding: 0; line-height: 1;
+  width: max(16px, .9rem); height: max(16px, .9rem); font: inherit; font-size: var(--t-label, max(10px, .625rem));
+  color: var(--ink-2); background: var(--plate-2); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+  cursor: pointer; opacity: 0; pointer-events: none;
+}
+.apc-ctl:hover > .apc-ctl-more, .apc-ctl:focus-within > .apc-ctl-more { opacity: 1; pointer-events: auto; }
+.apc-ctl-more:hover { color: var(--accent-text); border-color: var(--accent); }
+
+/* slider (fader): fill, modulation bands, ticks, horizontal variant */
+.apc-fader-fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--accent); pointer-events: none; }
+.apc-fader-mod { position: absolute; inset: 0; pointer-events: none; }
+.apc-fader-route { position: absolute; left: -.15rem; right: -.15rem; }
+.apc-fader-route.is-bypassed { opacity: .2 !important; }
+.apc-fader-sum { background: var(--ink); opacity: .55; }
+.apc-fader-ticks { position: absolute; inset: 0; pointer-events: none; }
+.apc-fader-tick { position: absolute; left: 100%; width: .25rem; height: var(--stroke, 1px); margin-left: .25rem; background: var(--ink-2); }
+.apc-fader--h { justify-content: center; }
+.apc-fader--h .apc-fader-track { flex: none; width: calc(100% - var(--thumb, .75rem)); height: var(--track-w, .25rem); margin: .5rem 0; }
+.apc-fader--h .apc-fader-fill { top: 0; bottom: 0; height: auto; right: auto; }
+.apc-fader--h .apc-fader-cap { top: 50%; width: var(--thumb, .75rem); height: 1.25rem; }
+.apc-fader--h .apc-fader-cap::after { left: 50%; right: auto; top: .25rem; bottom: .25rem; width: var(--stroke, 1px); height: auto; margin: 0 0 0 calc(var(--stroke, 1px) / -2); }
+.apc-fader--h .apc-fader-route { left: auto; right: auto; top: -.15rem; bottom: -.15rem; }
+.apc-fader--h .apc-fader-tick { left: auto; top: 100%; width: var(--stroke, 1px); height: .25rem; margin: .25rem 0 0; }
+.apc-ctl--slider:not(.apc-cell) { display: inline-flex; }
+.apc-ctl--slider:not(.apc-cell):not(.apc-fader--h) .apc-fader-track { flex: none; height: var(--slider-len, 6rem); }
+.apc-ctl--slider.apc-fader--h:not(.apc-cell) { width: var(--slider-len, 6rem); }
+.apc-ctl--slider:hover .apc-fader-cap { border-color: var(--accent); }
+.apc-ctl--slider:active .apc-fader-cap { background: var(--accent); border-color: var(--accent); }
+.apc-ctl--slider:active .apc-fader-cap::after { background: var(--accent-ink, var(--plate)); }
+
+/* selector (stepper: prev / value / next) + menu */
+.apc-sel-row { display: flex; align-items: stretch; flex: 1; width: 100%; min-height: var(--w-h, var(--ctl-h, 1.5rem)); }
+.apc-sel-row > .apc-flip-cap { margin: 0 calc(-1 * var(--stroke, 1px)); min-width: 0; }
+.apc-sel-step {
+  flex: none; box-sizing: border-box; width: var(--w-h, var(--ctl-h, 1.5rem)); margin: 0; padding: 0;
+  font-family: var(--font-ui); font-size: var(--t-readout, max(11px, .75rem)); line-height: 1; color: var(--ink);
+  background: var(--plate-2); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); cursor: pointer;
+}
+.apc-sel-step:hover { border-color: var(--accent); position: relative; z-index: 1; }
+.apc-sel-step:active { background: var(--accent); color: var(--accent-ink, var(--plate)); border-color: var(--accent); }
+.apc-sel-step:disabled { opacity: var(--disabled-opacity, .4); cursor: default; pointer-events: none; }
+.apc-sel-cap .apc-flip-value::after { content: " ▾"; color: var(--ink-2); }
+.apc-menu {
+  position: fixed; z-index: 1000; box-sizing: border-box; max-height: 60vh; overflow: auto; padding: .125rem 0;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-panel, 0);
+  box-shadow: var(--apc-shadow-pop, none); font-family: var(--font-ui); font-size: var(--t-value, max(11px, .6875rem));
+}
+.apc-menu__item { padding: .2rem .5rem .2rem 1.25rem; border-radius: var(--r-control, 0); cursor: pointer; white-space: nowrap; position: relative; }
+.apc-menu__item[aria-selected="true"] { font-weight: 700; }
+.apc-menu__item[aria-selected="true"]::before { content: ""; position: absolute; left: .5rem; top: 50%; width: .3125rem; height: .3125rem; margin-top: -.15625rem; background: var(--accent); }
+.apc-menu__item[aria-selected="true"]:hover::before, .apc-menu__item[aria-selected="true"]:focus::before { background: currentColor; }
+.apc-menu__item:hover, .apc-menu__item:focus { background: var(--accent); color: var(--accent-ink, var(--plate)); outline: none; }
+
+/* toggle */
+.apc-psw[aria-checked="true"] { color: var(--ink); }
+
+/* ==== kit-A: context panel ==== */
+.apc-ctx {
+  position: fixed; z-index: 1000; box-sizing: border-box; min-width: 16rem; max-width: min(30rem, 96vw); max-height: calc(100vh - 12px); overflow: auto;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-panel, 0);
+  box-shadow: var(--apc-shadow-pop, none); padding: .375rem;
+  font-family: var(--font-ui); font-size: var(--t-value, max(11px, .6875rem)); -webkit-user-select: none; user-select: none;
+}
+.apc-ctx:focus { outline: none; }
+.apc-ctx .apc-btn, .apc-manual .apc-btn { font-size: var(--t-label, max(10px, .625rem)); }
+.apc-ctx__head { font-weight: 600; padding: .125rem .25rem .375rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); }
+.apc-ctx__sec { padding: .375rem .25rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); }
+.apc-ctx__sec:last-child { border-bottom: 0; }
+.apc-ctx__h { margin: 0 0 .25rem; font-size: var(--t-micro, max(9px, .5rem)); font-weight: 600; letter-spacing: var(--label-spacing, .12em); color: var(--ink-2); }
+.apc-ctx__row { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.apc-ctx__note { color: var(--ink-2); padding: .125rem .25rem; }
+.apc-ctx__cc { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.apc-ctx__select { font: inherit; font-family: var(--font-ui); color: var(--ink); background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); padding: .15rem .25rem; min-height: max(22px, 1.1rem); }
+.apc-ctx__help { margin-top: .25rem; padding: .375rem; background: var(--inset); border-radius: var(--r-control, 0); font-family: var(--font-text); }
+.apc-ctx__help p { margin: 0 0 .25rem; }
+.apc-route { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .5rem; padding: .25rem 0; border-bottom: var(--stroke, 1px) dotted var(--rule-2); }
+.apc-route.is-bypassed .apc-route__name { opacity: .55; text-decoration: line-through; }
+.apc-route__src { flex: 1 0 6rem; display: flex; align-items: center; min-width: 0; }
+.apc-route__src .apc-route__name { min-width: 0; flex: 1; }
+.apc-route__amount { flex: 2 1 9rem; display: flex; align-items: center; gap: .35rem; }
+.apc-route__amount .apc-range { flex: 1; min-width: 4rem; }
+.apc-route__amt { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.apc-route__range { display: inline-flex; align-items: center; gap: .2rem; }
+.apc-route__lim { width: 4.8rem; box-sizing: border-box; font: inherit; font-family: var(--font-ui); color: var(--ink); background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0); padding: .1rem .25rem; }
+.apc-swatch { display: inline-block; width: .8em; height: .8em; margin-right: .45em; border-radius: var(--r-control, 0); flex: none; }
+/* the dash patterns below are a colour-blind aid (source identity), not decoration */
+.apc-swatch--dash1 { background-image: repeating-linear-gradient(45deg, transparent 0 2px, var(--plate-2) 2px 3px); }
+.apc-swatch--dash2 { background-image: radial-gradient(var(--plate-2) 30%, transparent 32%); background-size: 4px 4px; }
+
+/* ==== kit-A: help (tooltip, info bar, help mode, manual overlay) ==== */
+.apc-tooltip {
+  position: fixed; z-index: 1100; box-sizing: border-box; max-width: 20rem; padding: .3rem .5rem; pointer-events: none;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+  box-shadow: var(--apc-shadow-pop, none);
+  font-family: var(--font-ui); font-size: var(--t-value, max(11px, .6875rem)); line-height: 1.35;
+}
+.apc-tooltip__title { display: flex; justify-content: space-between; gap: .75rem; font-weight: 600; }
+.apc-tooltip__val { color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.apc-tooltip__body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-text); }
+.apc-tooltip__meta, .apc-tooltip__keys { color: var(--ink-2); font-size: .92em; }
+.apc-infobar { min-width: 0; flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ink-2); font-size: var(--t-label, max(10px, .625rem)); }
+.apc-infobar[data-state="hover"] { color: var(--ink); }
+.apc-infobar[data-state="mode"] { color: var(--accent-text); }
+html.apc-help-mode, html.apc-help-mode * { cursor: help !important; }
+html.apc-help-mode [data-param] { outline: var(--stroke, 1px) dashed var(--accent); outline-offset: 2px; }
+.apc-manual-overlay { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; background: var(--apc-overlay); }
+.apc-manual {
+  box-sizing: border-box; width: min(30rem, 92vw); max-height: 90vh; overflow: auto; padding: .75rem;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-panel, 0);
+  font-family: var(--font-text); font-size: max(11px, .75rem); line-height: 1.4;
+}
+.apc-manual:focus { outline: none; }
+.apc-manual__title { margin: 0 0 .5rem; font-family: var(--font-ui); font-size: var(--t-title, max(12px, .875rem)); letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; }
+.apc-manual__body p { margin: 0; }
+.apc-man__sec h3 { margin: .6rem 0 .15rem; font-family: var(--font-ui); font-size: var(--t-micro, max(9px, .5rem)); letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; color: var(--ink-2); }
+.apc-man__meta { margin-top: .6rem !important; color: var(--ink-2); }
+.apc-man__keys { margin: 0; padding-left: 1.1rem; }
+.apc-manual__foot { display: flex; justify-content: flex-end; gap: .375rem; margin-top: .75rem; }
+
+/* ==== kit-A: window chrome (header, footer, scale, gripper, theme) ==== */
+.apc-header { display: flex; align-items: center; gap: calc(2 * var(--ctl-gap, .375rem)); padding: 0 var(--pad, .5rem); box-sizing: border-box; color: var(--ink); font-family: var(--font-ui); }
+.apc-brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; font-size: var(--t-value, max(11px, .6875rem)); white-space: nowrap; }
+.apc-brand__link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: .1rem .2rem; border-radius: var(--r-control, 0); cursor: pointer; }
+.apc-brand__link:hover { color: var(--accent-text); text-decoration: underline; text-underline-offset: .2em; }
+.apc-brand__logo { display: block; height: 1.5rem; }
+.apc-brand__sep { color: var(--ink-2); font-weight: 400; }
+.apc-header__slot { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(2 * var(--ctl-gap, .375rem)); }
+.apc-header__tools { display: flex; align-items: center; gap: var(--ctl-gap, .375rem); }
+.apc-header__tools > div, .apc-header__save { display: contents; }
+.apc-gear { font-size: var(--t-readout, max(11px, .75rem)); line-height: 1; }
+/* header control row: every box (A/B, preset chip + steppers + save, menu, help, theme, scale - / value / +, gear) is exactly
+   --ctl-h high with ONE type style and ONE border; boxes inside a group sit --ctl-gap apart, groups 2 x --ctl-gap apart. */
+.apc-header__slot > * { display: flex; align-items: center; }
+.apc-header :is(.apc-btn, .apc-button, .apc-seg, .apc-pc__browse, .apc-pc__step, .apc-pc__save, .apc-scale__val) {
+  box-sizing: border-box; height: var(--ctl-h, 1.5rem); min-height: var(--ctl-h, 1.5rem); margin: 0; padding: 0 .625rem;
+  display: inline-flex; align-items: center; justify-content: center; flex: none; white-space: nowrap;
+  font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); font-weight: 600; line-height: 1;
+  letter-spacing: var(--label-spacing, .12em); text-transform: uppercase;
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+}
+.apc-header :is(.apc-help-btn, .apc-pc__step, .apc-scale__btn, .apc-gear) { width: var(--ctl-h, 1.5rem); min-width: 0; padding: 0; }
+.apc-header .apc-pc { display: flex; align-items: center; gap: var(--ctl-gap, .375rem); font-size: inherit; }
+.apc-header .apc-pc__browse { justify-content: flex-start; gap: .25rem; min-width: 9rem; color: var(--ink); }
+.apc-header .apc-pc__name { overflow: hidden; text-overflow: ellipsis; }
+.apc-header .apc-theme-switch .apc-btn { min-width: 4.5rem; }
+.apc-header .apc-scale__val { min-width: 2.75rem; padding: 0 .25rem; border-color: var(--rule-2); background: var(--inset); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.apc-header .apc-menu-btn { padding-right: .5rem; }
+.apc-header .apc-menu-btn__caret { margin-left: .25rem; }
+.apc-footer { display: flex; align-items: center; gap: calc(2 * var(--ctl-gap, .375rem)); padding: 0 var(--pad, .5rem); box-sizing: border-box; font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); color: var(--ink-2); }
+.apc-footer__info, .apc-footer__preset { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.apc-version { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.apc-badge {
+  font: inherit; font-weight: 700; letter-spacing: var(--label-spacing, .12em); color: var(--accent-text); background: transparent;
+  border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control, 0); padding: 0 .5rem; cursor: pointer; white-space: nowrap;
+  box-sizing: border-box; height: calc(var(--ctl-h, 1.5rem) - .25rem); line-height: 1; display: inline-flex; align-items: center;
+}
+.apc-badge[data-state="UNVERIFIED"] { color: var(--apc-danger-text, var(--apc-danger)); border-color: var(--apc-danger); }
+.apc-update-note { font: inherit; color: var(--accent-text); background: none; border: 0; padding: 0 .2rem; cursor: pointer; text-decoration: underline; text-underline-offset: .15em; white-space: nowrap; }
+.apc-scale { display: inline-flex; align-items: center; gap: .2rem; }
+.apc-scale__btn { min-width: max(22px, 1.1rem); padding: 0 .3rem; }
+.apc-scale__val { min-width: 3.2em; text-align: center; font-size: var(--t-label, max(10px, .625rem)); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.apc-grip__badge {
+  position: absolute; right: .25rem; bottom: 100%; z-index: 91; pointer-events: none; white-space: nowrap;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control, 0);
+  padding: .05rem .35rem; font-size: var(--t-label, max(10px, .625rem)); font-variant-numeric: tabular-nums;
+}
+.apc-grip[data-dragging="true"]::before { opacity: 1; }
+
+/* ==== kit-A: toasts (used by apc-kit.js: .apc-toasts / .apc-toast--info|warn|error) ==== */
+.apc-toasts { position: fixed; right: .75rem; bottom: 2.5rem; z-index: 1300; display: flex; flex-direction: column; gap: .375rem; max-width: min(24rem, 92vw); pointer-events: none; }
+.apc-toast {
+  pointer-events: auto; display: flex; align-items: flex-start; gap: .5rem; box-sizing: border-box; padding: .4rem .5rem .4rem .6rem;
+  background: var(--plate-2); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-left-width: .25rem; border-radius: var(--r-control, 0);
+  box-shadow: var(--apc-shadow-pop, none); font-family: var(--font-ui); font-size: var(--t-value, max(11px, .6875rem));
+  animation: apc-toast-in .18s ease-out;
+}
+.apc-toast--info { border-left-color: var(--ink-2); }
+.apc-toast--warn { border-left-color: var(--accent); }
+.apc-toast--error { border-color: var(--apc-danger); }
+.apc-toast__msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.apc-toast__x { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; min-width: max(18px, 1rem); padding: 0 .25rem; line-height: 1; }
+@keyframes apc-toast-in { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .apc-glide .apc-knob-pointer, .apc-glide .apc-fader-cap { transition: none !important; }
+  .apc-toast, .apc-entry.apc-invalid, .apc-route__lim.apc-invalid { animation: none !important; }
+  .apc-ctl, .apc-ctl * , .apc-tooltip, .apc-menu { transition: none !important; }
+}
+/* ==== kit-A end ==== */
+
+/* ==== kit-B ==== settings overlay · preset browser · licence / update dialogs.
+   Token-only: colors come from the theme tokens in apc-core.css; hardcoded values appear only as var(--x, fallback). */
+.apc-kb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.apc-lc[hidden], .apc-lc [hidden], .apc-sx [hidden], .apc-pb [hidden], .apc-up [hidden], .apc-kb-sheet [hidden], .apc-pc [hidden] { display: none !important; }
+
+/* shared: buttons, inputs, fields, notes, badge, sheet */
+.apc-kb-btn {
+  font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); font-weight: 600; letter-spacing: var(--label-spacing, .12em); text-transform: uppercase;
+  padding: .25rem .6rem; min-height: 1.5rem; box-sizing: border-box;
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control);
+  background: var(--plate-2); color: var(--ink); cursor: pointer;
+}
+.apc-kb-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-text); }
+.apc-kb-btn:focus-visible, .apc-kb-input:focus-visible, .apc-sx__tab:focus-visible, .apc-pb__list:focus-visible,
+.apc-pb__scope:focus-visible, .apc-pb__fg:focus-visible, .apc-pc__browse:focus-visible, .apc-kb-sheet__x:focus-visible,
+.apc-pb__star:focus-visible, .apc-pb__fav:focus-visible, .apc-up__notes:focus-visible, .apc-sx__link:focus-visible {
+  outline: var(--stroke-2, 2px) solid var(--accent); outline-offset: 1px;
+}
+.apc-kb-btn:disabled { opacity: var(--disabled-opacity, .4); cursor: default; }
+.apc-kb-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--plate)); }
+.apc-kb-btn--primary:hover:not(:disabled) { color: var(--accent-ink, var(--plate)); border-color: var(--ink); }
+.apc-kb-btn--danger { border-color: var(--apc-danger); color: var(--apc-danger-text, var(--apc-danger)); }
+.apc-kb-input {
+  font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); width: 100%; box-sizing: border-box; padding: .2rem .4rem;
+  background: var(--inset); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control);
+  -webkit-user-select: text; user-select: text;
+}
+select.apc-kb-input { cursor: pointer; }
+.apc-kb-field { display: flex; flex-direction: column; gap: .15rem; margin: 0 0 .5rem; }
+.apc-kb-field > label, .apc-kb-field > .apc-sx__label { color: var(--ink-2); font-size: var(--t-label, max(10px, .625rem)); letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; }
+.apc-kb-note { color: var(--ink-2); font-size: var(--t-label, max(10px, .625rem)); line-height: 1.35; margin: .2rem 0; }
+.apc-kb-badge {
+  display: inline-block; padding: .1rem .5rem; border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control);
+  color: var(--accent-text); font-weight: 700; letter-spacing: var(--label-spacing, .12em); font-size: var(--t-label, max(10px, .625rem));
+}
+.apc-kb-badge[data-state="LICENSED"] { border-color: var(--ok); color: var(--ok-text, var(--ok)); }
+.apc-kb-badge[data-state="UNVERIFIED"] { border-color: var(--apc-danger); color: var(--apc-danger-text, var(--apc-danger)); }
+
+.apc-kb-backdrop { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; background: var(--apc-overlay); }
+.apc-kb-sheet {
+  display: flex; flex-direction: column; box-sizing: border-box; width: min(34rem, 94vw); max-height: 92vh;
+  background: var(--plate); color: var(--ink); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-panel);
+  font-family: var(--font-ui); font-size: var(--t-value, max(11px, .6875rem));
+}
+.apc-kb-sheet:focus { outline: none; }
+.apc-kb-sheet--small { width: min(24rem, 92vw); }
+.apc-kb-sheet__head { display: flex; align-items: center; justify-content: space-between; padding: .4rem .6rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); }
+.apc-kb-sheet__title { margin: 0; font-size: var(--t-value, max(11px, .6875rem)); font-weight: 700; letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; color: var(--ink); }
+.apc-kb-sheet__x { background: none; border: 0; color: var(--ink-2); font-size: var(--t-title, max(12px, .875rem)); line-height: 1; cursor: pointer; padding: 0 .3rem; }
+.apc-kb-sheet__x:hover { color: var(--accent-text); }
+.apc-kb-sheet__body { padding: .6rem; overflow: auto; min-height: 0; flex: 1; }
+.apc-kb-sheet__foot { display: flex; justify-content: flex-end; gap: .4rem; padding: .4rem .6rem; border-top: var(--stroke, 1px) solid var(--rule-2); }
+.apc-kb-sheet__foot:empty { display: none; }
+
+/* settings overlay */
+.apc-sx-sheet { width: min(46rem, 96vw); height: min(24rem, 90vh); }
+.apc-sx-sheet .apc-kb-sheet__body { display: flex; overflow: hidden; padding: 0; }
+.apc-sx { display: flex; flex: 1; min-height: 0; width: 100%; }
+.apc-sx__tabs { display: flex; flex-direction: column; gap: 1px; width: 9rem; flex: none; padding: .4rem; border-right: var(--stroke, 1px) solid var(--rule-2); background: var(--plate-2); }
+.apc-sx__tab {
+  text-align: left; font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); font-weight: 600; letter-spacing: var(--label-spacing, .12em); text-transform: uppercase;
+  padding: .3rem .5rem; border: var(--stroke, 1px) solid transparent; border-radius: var(--r-control); background: none; color: var(--ink-2); cursor: pointer;
+}
+.apc-sx__tab:hover { color: var(--ink); }
+.apc-sx__tab { position: relative; }
+.apc-sx__tab[aria-selected="true"] { color: var(--ink); border-color: var(--rule); background: var(--plate); }
+.apc-sx__tab[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .2rem; background: var(--accent); }
+.apc-sx__area { flex: 1; min-width: 0; overflow: auto; padding: .6rem .8rem; }
+.apc-sx__panel:focus { outline: none; }
+.apc-sx__row { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: .5rem; align-items: start; margin-bottom: .5rem; }
+.apc-sx__label { color: var(--ink); font-size: var(--t-label, max(10px, .625rem)); padding-top: .25rem; }
+.apc-sx__ctl { display: flex; flex-direction: column; gap: .15rem; align-items: flex-start; min-width: 0; }
+.apc-sx__ctl select, .apc-sx__ctl input[type="text"], .apc-sx__ctl input[type="number"] { max-width: 20rem; }
+.apc-sx__err { margin: .3rem 0; padding: .3rem .5rem; border: var(--stroke, 1px) solid var(--apc-danger); border-radius: var(--r-control); color: var(--apc-danger-text, var(--apc-danger)); font-size: var(--t-label, max(10px, .625rem)); }
+.apc-sx__foot { margin-top: .8rem; padding-top: .5rem; border-top: var(--stroke, 1px) solid var(--rule-2); }
+.apc-sx__group { margin-top: .8rem; padding-top: .5rem; border-top: var(--stroke, 1px) solid var(--rule-2); }
+.apc-sx__status { margin: .4rem 0; color: var(--ink-2); }
+.apc-sx__dev { margin: .3rem 0; padding: .2rem .4rem; border: var(--stroke, 1px) dashed var(--accent); color: var(--accent-text); }
+.apc-sx__scroll { max-height: 11rem; overflow: auto; border: var(--stroke, 1px) solid var(--rule-2); border-radius: var(--r-control); }
+.apc-sx__table { width: 100%; border-collapse: collapse; font-size: var(--t-label, max(10px, .625rem)); }
+.apc-sx__table th, .apc-sx__table td { padding: .15rem .3rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); text-align: left; font-weight: 400; }
+.apc-sx__table thead th { color: var(--ink-2); position: sticky; top: 0; background: var(--plate-2); }
+.apc-sx__num { width: 4.5rem; }
+.apc-sx__acts { white-space: nowrap; }
+.apc-sx__acts .apc-kb-btn { min-height: 1.2rem; padding: .1rem .35rem; margin-right: .2rem; }
+.apc-sx__product { margin: 0 0 .4rem; font-size: var(--t-title, max(12px, .875rem)); letter-spacing: var(--label-spacing, .12em); }
+.apc-sx__h { margin: .8rem 0 .3rem; color: var(--ink-2); font-size: var(--t-label, max(10px, .625rem)); letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; }
+.apc-sx__facts { display: grid; grid-template-columns: 8rem 1fr; gap: .15rem .5rem; margin: 0 0 .5rem; }
+.apc-sx__facts dt { color: var(--ink-2); }
+.apc-sx__facts dd { margin: 0; -webkit-user-select: text; user-select: text; }
+.apc-sx__links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+.apc-sx__link { color: var(--accent-text); text-decoration: underline; cursor: pointer; }
+
+/* licence / update */
+.apc-lc { font-family: var(--font-ui); color: var(--ink); font-size: var(--t-value, max(11px, .6875rem)); }
+.apc-lc__lead { margin: 0 0 .5rem; padding: .3rem .5rem; border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control); }
+.apc-lc__status { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; margin-bottom: .4rem; }
+.apc-lc__why, .apc-lc__next { margin: .1rem 0; }
+.apc-lc__row { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; align-items: center; }
+.apc-lc__row--end { justify-content: flex-end; }
+.apc-lc__msg { margin: .3rem 0; padding: .25rem .5rem; border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control); }
+.apc-lc__msg--err { border-color: var(--apc-danger); color: var(--apc-danger-text, var(--apc-danger)); }
+.apc-lc__msg--ok { border-color: var(--ok); color: var(--ok-text, var(--ok)); }
+.apc-lc__drop { display: flex; align-items: center; gap: .4rem; margin: .3rem 0; padding: .4rem; border: var(--stroke, 1px) dashed var(--rule); border-radius: var(--r-control); }
+.apc-lc__drop.is-drop { border-color: var(--accent); background: var(--plate-2); }
+.apc-lc__more { margin: .4rem 0; }
+.apc-lc__more > summary { cursor: pointer; color: var(--ink-2); padding: .15rem 0; }
+.apc-lc__more > summary:focus-visible { outline: var(--stroke-2, 2px) solid var(--accent); outline-offset: 1px; }
+.apc-lc__text { font-size: var(--t-label, max(10px, .625rem)); }
+.apc-lc__steps { margin: .2rem 0 .3rem 1rem; padding: 0; }
+.apc-up { font-family: var(--font-ui); color: var(--ink); font-size: var(--t-value, max(11px, .6875rem)); }
+.apc-up__title { margin: 0 0 .4rem; font-weight: 700; }
+.apc-up__title--err, .apc-up__error { color: var(--apc-danger-text, var(--apc-danger)); }
+.apc-up__instruction { margin: .2rem 0; font-weight: 700; color: var(--accent-text); }
+.apc-up__path { margin: .2rem 0; word-break: break-all; color: var(--ink-2); -webkit-user-select: text; user-select: text; }
+.apc-up__bar { height: .5rem; margin: .3rem 0; background: var(--inset); border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control); overflow: hidden; }
+.apc-up__fill { display: block; height: 100%; background: var(--accent); }
+.apc-up__bar--busy .apc-up__fill { width: 35%; }
+@media (prefers-reduced-motion: no-preference) {
+  .apc-up__fill { transition: width .15s linear; }
+  .apc-up__bar--busy .apc-up__fill { animation: apc-up-busy 1.1s ease-in-out infinite alternate; }
+  @keyframes apc-up-busy { from { transform: translateX(0); } to { transform: translateX(185%); } }
+}
+.apc-up__notes { white-space: pre-wrap; max-height: 8rem; overflow: auto; margin: .3rem 0; padding: .4rem; background: var(--inset); border: var(--stroke, 1px) solid var(--rule-2); border-radius: var(--r-control); font-family: var(--font-ui); -webkit-user-select: text; user-select: text; }
+
+/* preset browser */
+.apc-pb { position: relative; display: flex; flex-direction: column; gap: .35rem; height: 100%; min-height: 0; font-family: var(--font-ui); color: var(--ink); font-size: var(--t-label, max(10px, .625rem)); }
+.apc-pb-sheet { width: min(40rem, 96vw); }
+.apc-pb-sheet--wide { width: min(46rem, 96vw); height: min(25rem, 92vh); }
+.apc-pb-sheet--wide .apc-kb-sheet__body { display: flex; }
+.apc-pb-sheet--wide .apc-pb { flex: 1; }
+.apc-pb__top { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.apc-pb__scopes { display: flex; flex-wrap: wrap; gap: 1px; }
+.apc-pb__scope {
+  font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); font-weight: 600; letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; padding: .15rem .45rem;
+  border: var(--stroke, 1px) solid var(--rule); background: var(--plate-2); color: var(--ink-2); cursor: pointer;
+}
+.apc-pb__scope[aria-checked="true"] { color: var(--ink); border-color: var(--accent); }
+.apc-pb__search { flex: 1; min-width: 8rem; width: auto; }
+.apc-pb__sort { width: auto; }
+.apc-pb__actions { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.apc-pb__actions .apc-kb-btn { min-height: 1.3rem; padding: .15rem .45rem; font-size: var(--t-label, max(10px, .625rem)); }
+.apc-pb__cur { flex: 1 1 8rem; min-width: 6rem; font-weight: 700; display: flex; gap: .3rem; align-items: baseline; flex-wrap: wrap; }
+.apc-pb__dirty { color: var(--accent-text); font-weight: 700; }
+.apc-pb__missing { color: var(--apc-danger-text, var(--apc-danger)); font-weight: 600; }
+.apc-pb__filters { display: flex; flex-wrap: wrap; gap: .2rem; max-height: 3.6rem; overflow-y: auto; }
+.apc-pb__fg {
+  font-family: var(--font-ui); font-size: var(--t-micro, max(9px, .5rem)); letter-spacing: var(--label-spacing, .12em); text-transform: uppercase; padding: .1rem .4rem; max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control); background: var(--plate-2); color: var(--ink-2); cursor: pointer;
+}
+.apc-pb__fg.is-active { border-color: var(--accent); color: var(--accent-text); }
+.apc-pb__fg:hover { color: var(--ink); }
+.apc-pb__clear { font-size: var(--t-micro, max(9px, .5rem)); min-height: 0; padding: .1rem .4rem; }
+.apc-pb__pop {
+  position: absolute; z-index: 20; min-width: 11rem; max-height: 12rem; overflow: auto; padding: .35rem .5rem;
+  background: var(--plate-2); border: var(--stroke, 1px) solid var(--accent); border-radius: var(--r-control);
+}
+.apc-pb__opts { display: flex; flex-direction: column; gap: .1rem; }
+.apc-pb__opt { display: flex; gap: .3rem; align-items: center; cursor: pointer; padding: .05rem 0; }
+.apc-pb__opt--any { font-weight: 700; border-bottom: var(--stroke, 1px) solid var(--rule-2); margin-bottom: .15rem; padding-bottom: .15rem; }
+.apc-pb__ops { display: flex; flex-direction: column; margin-bottom: .2rem; padding-bottom: .2rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); }
+.apc-pb__list { position: relative; flex: 1; min-height: 5rem; overflow-y: auto; background: var(--inset); border: var(--stroke, 1px) solid var(--rule-2); border-radius: var(--r-control); }
+.apc-pb__sizer { position: relative; width: 100%; }
+.apc-pb__row {
+  position: absolute; left: 0; right: 0; box-sizing: border-box; height: 1.5rem;
+  display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(0, 9rem) 5.5rem 1.4rem; gap: .35rem; align-items: center;
+  padding: 0 .35rem; border-bottom: var(--stroke, 1px) solid var(--rule-2); cursor: pointer; white-space: nowrap;
+}
+.apc-pb__row--probe { position: relative; height: 1.5rem; }
+.apc-pb__row:hover { background: var(--plate-2); }
+.apc-pb__row.is-current { background: var(--plate-2); }
+.apc-pb__row.is-current::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: .15rem; background: var(--accent); }
+.apc-pb__row.is-cursor { outline: var(--stroke, 1px) solid var(--rule); outline-offset: -1px; }
+.apc-pb__list:focus-visible .apc-pb__row.is-cursor { outline: var(--stroke-2, 2px) solid var(--accent); }
+.apc-pb__code { text-align: center; font-size: var(--t-micro, max(9px, .5rem)); font-weight: 700; color: var(--ink-2); border: var(--stroke, 1px) solid var(--rule-2); border-radius: var(--r-control); padding: .05rem 0; }
+.apc-pb__name { overflow: hidden; text-overflow: ellipsis; }
+.apc-pb__sub { overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); font-size: var(--t-micro, max(9px, .5rem)); }
+.apc-pb__stars { display: flex; }
+.apc-pb__star, .apc-pb__fav { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; color: var(--ink-2); font-size: var(--t-label, max(10px, .625rem)); line-height: 1; }
+.apc-pb__star.is-on, .apc-pb__fav.is-on { color: var(--accent-text); }
+.apc-pb__star:hover, .apc-pb__fav:hover { color: var(--accent-text); }
+.apc-pb__empty { padding: .6rem; color: var(--ink-2); }
+.apc-pb__foot { display: flex; justify-content: space-between; gap: .6rem; color: var(--ink-2); font-size: var(--t-micro, max(9px, .5rem)); min-height: 1em; }
+.apc-pb__desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apc-pb__moods { display: flex; flex-wrap: wrap; gap: .1rem .6rem; }
+.apc-pb__mood { white-space: nowrap; }
+.apc-pc { display: inline-flex; align-items: center; gap: .15rem; font-family: var(--font-ui); font-size: var(--t-label, max(10px, .625rem)); color: var(--ink); }
+.apc-pc__browse { display: inline-flex; gap: .2rem; align-items: baseline; min-width: 8rem; padding: .2rem .5rem; border: var(--stroke, 1px) solid var(--rule); border-radius: var(--r-control); background: var(--inset); color: var(--ink); font: inherit; cursor: pointer; }
+.apc-pc__browse:hover { border-color: var(--accent); }
+.apc-pc__step, .apc-pc__save { min-height: 1.4rem; padding: .1rem .45rem; }
+
+
+/* =============================================================================
+   DESIGN PASS - Zeichnung 2030: containers and text
+   ============================================================================= */
+
+/* well: the canvas / readout field. No border, rounded, deepest surface. */
+.apc-well {
+  background: var(--inset);
+  border: 0;
+  border-radius: var(--r-well);
+}
+
+/* panel: plate-2 body, one rule edge, a caption ruled off underneath */
+.apc-w--panel,
+.apc-panel {
+  background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule-2);
+  border-radius: var(--r-panel);
+}
+.apc-panel__head {
+  border-bottom: var(--stroke, 1px) solid var(--rule-2);
+  padding: 0 .9rem 0 1.1rem;
+}
+.apc-panel__title {
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* divider: a hairline with an inline label */
+.apc-divider__line { background: var(--rule-2); }
+.apc-divider__text {
+  background: var(--plate-2);
+  padding: 0 .6rem;
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* text roles */
+.apc-text--label,
+.apc-ctl-label,
+.apc-w__label {
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.apc-text--value,
+.apc-readout,
+.apc-rd__value {
+  font-family: var(--font-num);
+  color: var(--ink);
+}
+.apc-readout__u { color: var(--ink-3); }
+
+/* number and text fields: the plate's field = rule edge, plate-2 body */
+.apc-nf,
+.apc-input {
+  border: var(--stroke, 1px) solid var(--rule);
+  background: var(--plate-2);
+  border-radius: var(--r-control);
+}
+.apc-nf:hover,
+.apc-input:hover { border-color: var(--ink-3); }
+.apc-nf__input,
+.apc-input { font-family: var(--font-num); color: var(--ink); }
+/* =============================================================================
+   DESIGN PASS - Zeichnung 2030: the right-click sheet and its popups
+   (approved plate: hub/_design/apc_filter_f30_mockup_v006.html, section 12 POPUPS)
+   ============================================================================= */
+.apc-ctx {
+  min-width: 15rem;
+  max-width: min(26rem, 96vw);
+  padding: .3rem 0;
+  background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-panel);
+  box-shadow: var(--apc-shadow-sheet, 0 .7rem 1.8rem rgba(4, 12, 17, .34));
+  font-family: var(--font-ui);
+  font-size: var(--t-value);
+}
+.apc-ctx__head {
+  padding: .4rem .9rem .5rem;
+  border-bottom: var(--stroke, 1px) solid var(--rule-2);
+  font-family: var(--font-ui);
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.apc-ctx__sec {
+  padding: .42rem .9rem .5rem;
+  border-bottom: var(--stroke, 1px) solid var(--rule-2);
+}
+.apc-ctx__sec:last-child { border-bottom: 0; }
+.apc-ctx__h {
+  margin: 0 0 .4rem;
+  font-size: var(--t-micro);
+  font-weight: 500;
+  letter-spacing: var(--label-spacing);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.apc-ctx__row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.apc-ctx__note { padding: .1rem 0; color: var(--ink-3); }
+.apc-ctx__cc { margin-left: auto; font-family: var(--font-num); color: var(--ink-2); }
+.apc-ctx__select {
+  min-height: 1.6rem;
+  padding: .15rem .35rem;
+  background: var(--inset);
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control);
+  font-family: var(--font-num);
+  color: var(--ink);
+}
+.apc-ctx .apc-btn { font-size: var(--t-micro); letter-spacing: .12em; text-transform: uppercase; }
+
+/* menus and listboxes: the same sheet, items on plate-2, shortcut on the right */
+.apc-menu,
+.apc-pop,
+.apc-menu2 {
+  background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-panel);
+  box-shadow: var(--apc-shadow-sheet, 0 .7rem 1.8rem rgba(4, 12, 17, .34));
+  padding: .3rem 0;
+}
+.apc-menu__item,
+.apc-pop__list button,
+.apc-mi {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: .42rem .9rem;
+  text-align: left;
+  font-size: var(--t-label);
+  color: var(--ink-2);
+}
+.apc-menu__item:hover,
+.apc-pop__list button:hover,
+.apc-mi:hover { background: var(--plate); color: var(--ink); }
+.apc-mi__key,
+.apc-menu__item kbd {
+  margin-left: auto;
+  font-family: var(--font-num);
+  font-size: var(--t-micro);
+  color: var(--ink-3);
+}
+.apc-mi__check { width: .45rem; height: .45rem; background: var(--accent); }
+/* ---- knob: the ring and the disc must live in ONE square -------------------
+   The wrap was flexed in height (flex:1 1 0) with aspect-ratio:1, so its box was taller
+   than wide and the SVG ring drew offset from the dial. Sizing the wrap by WIDTH makes
+   the two share one centre line at every size. */
+.apc-knob-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-height: 100%;
+}
+.apc-knob-wrap > .apc-knob-dial { inset: 12%; }
+
+/* =============================================================================
+   DESIGN PASS - Zeichnung 2030: toggle (the plate miniature switch, 15.8)
+   A pill with a round cam was the kit first look. The plate: a 2px-radius track in
+   --plate-2 with a --rule edge, a SQUARE cam (1px radius) in --ink-3, and when it is
+   on the whole track fills with the signal colour while the cam goes dark (--on-sig =
+   #1A0A08 in the plate, i.e. the plate colour).
+   ============================================================================= */
+.apc-psw-track {
+  position: relative; flex: none;
+  box-sizing: border-box;
+  width: 1.75rem; height: .875rem;
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: var(--r-control, 2px);
+  background: var(--plate-2);
+  box-shadow: none;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+.apc-psw-cap {
+  position: absolute; top: 50%; left: .125rem;
+  width: .625rem; height: .625rem; margin-top: -.3125rem;
+  border-radius: 1px;
+  background: var(--ink-3);
+  box-shadow: none;
+  transition: transform .14s ease, background-color .14s ease;
+}
+.apc-psw:hover .apc-psw-track { border-color: var(--ink-2); }
+.apc-psw[aria-checked="true"] .apc-psw-track { border-color: var(--accent); background: var(--accent); }
+.apc-psw[aria-checked="true"] .apc-psw-cap { transform: translateX(.875rem); background: var(--plate); }
+.apc-psw.is-disabled .apc-psw-track { opacity: .45; }
+
+/* =============================================================================
+   DESIGN PASS - Zeichnung 2030: knob and fader (the plate v006 recipe)
+   The kit still carried its first flat styling: a 3 px ring with a tick ring, and a
+   4 px outlined fader track with a dark cap. The plate is a machined disc - one 2 px
+   accent arc, one pointer, no tick ring - and a 2 px rail with a thin tall cap.
+   Token names are the kit's own: --plate-2 is the plate's --panel, --sh-knob already
+   carries the drop shadow plus the inner top highlight, --stroke is its --hair.
+   ============================================================================= */
+
+/* knob ---------------------------------------------------------------- */
+/* The track is a quiet guide, not a drawn circle: the plate paints it in a dark slate
+   (rgb(42,74,87)) so only the accent arc reads. --rule (#5A8492) is the *border* colour
+   and made the ring shout - --rule-2 is the quiet divider and matches the plate. */
+.apc-ring__track { stroke: var(--rule-2); stroke-width: 2; stroke-linecap: round; }
+.apc-ring__value { stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.apc-ring__tick { display: none; }                 /* the plate says: no tick ring */
+.apc-ring__marker { fill: var(--memory); stroke: var(--plate); stroke-width: 1; }   /* modulated value: warm, not white */
+
+/* modulation: a thin warm band OUTSIDE the track. It used to be a 2.4 px --ink band
+   at r=49, which read as "white stuff" on a dark plate and, because its sweep crosses
+   the bottom, closed the ring that is meant to stay open there. Warm, thin, rounded. */
+.apc-ring__route { stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.apc-ring__sum { stroke: var(--memory); stroke-width: 1.5; stroke-linecap: round; opacity: .9; }
+
+/* face: gradient disc + soft shadow. The edge is a QUIET line (--rule-2): a --rule circle
+   read as a second ring and closed the 90 degree gap the arc leaves at the bottom. */
+.apc-knob-dial {
+  background: linear-gradient(145deg, var(--plate-2), var(--knob));
+  border: var(--stroke, 1px) solid var(--rule-2);
+  box-shadow: var(--sh-knob);
+}
+
+/* pointer: a bar at the rim, turning about the dial centre. The element fills the
+   dial and is rotated as a whole, so its centre cannot drift the way a
+   half-anchored bar can (that is what put v006 10 px off). */
+.apc-knob-pointer {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  background: none; border-radius: 0;
+  transform-origin: 50% 50%;
+  transform: rotate(-135deg);
+}
+.apc-knob-pointer::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1.25px);
+  top: 10%;
+  width: 2.5px;
+  height: 19%;
+  background: var(--ink);
+  border-radius: 1px;
+}
+
+/* fader --------------------------------------------------------------- */
+.apc-fader { --track-w: 2px; }                     /* :root says .25rem = 4 px */
+.apc-fader > .apc-ctl-label { order: -1; }         /* name above the value, like the knob and the plate */
+.apc-fader-track { background: var(--rule-2); outline: 0; border-radius: 1px; }
+.apc-fader-fill { background: var(--accent); border-radius: 1px; }
+.apc-fader-cap {
+  width: .7rem; height: 1.35rem;
+  background: var(--plate-2);
+  border: var(--stroke, 1px) solid var(--rule);
+  border-radius: 1px;
+  box-shadow: var(--sh-knob);
+}
+.apc-fader-cap::after { display: none; }
+.apc-fader-ticks { display: none; }
+.apc-fader:hover .apc-fader-cap { border-color: var(--ink-2); }
+
+
+/* ---- MicVault custom parts (declared as custom controls in the ui-map) ---- */
+/* mic locker (custom: mic-locker) */
+#ctl-micLocker.mv-locker {
+  display: flex; flex-direction: column; gap: .0625rem;
+  background: var(--inset);
+  border: 1px solid var(--rule-2); border-radius: var(--r-control);
+  box-shadow: var(--sh-recess);
+  padding: .25rem; overflow-y: auto; overflow-x: hidden;
+}
+#ctl-micLocker.mv-locker::-webkit-scrollbar { width: .25rem; }
+#ctl-micLocker.mv-locker::-webkit-scrollbar-thumb { background: var(--rule); border-radius: .125rem; }
+.mv-row {
+  display: flex; align-items: center; gap: .3rem;
+  background: transparent; border: 1px solid transparent;
+  border-radius: .125rem; padding: .16rem .28rem;
+  color: var(--ink-2); font-family: var(--font-ui);
+  font-size: .55rem; font-weight: 500; letter-spacing: .04em;
+  cursor: pointer; text-align: left; flex: none;
+  justify-content: flex-start; width: 100%; box-sizing: border-box;
+}
+.mv-row:hover { background: var(--surface-hi); color: var(--ink); }
+.mv-row-active, .mv-row-active:hover {
+  background: var(--accent); color: var(--plate); font-weight: 600;
+}
+.mv-row-code { width: 3.4rem; flex: none; font-weight: 600; }
+.mv-row-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* model info panel (custom: mic-info) */
+#ctl-micInfo.mv-info {
+  display: flex; flex-direction: column; gap: .25rem;
+  background: var(--inset);
+  border: 1px solid var(--rule-2); border-radius: var(--r-control);
+  box-shadow: var(--sh-recess);
+  padding: .45rem .55rem; overflow: hidden;
+}
+.mv-info-title { color: var(--accent); font-weight: 600; font-size: .68rem; letter-spacing: .08em; }
+.mv-info-body  { color: var(--ink-2); font-size: .56rem; line-height: 1.45; overflow: auto; }
+
+#ctl-brand {
+  display: flex; align-items: center;
+  font-size: 1.25rem; font-weight: 700; letter-spacing: .16em; color: var(--accent);
+}
+.apc-section > .apc-sec-tag { top: 0; line-height: 1.1; }
+.apc-knob-pointer::before { background: var(--accent); }
+#ctl-native, .apc-chip { white-space: nowrap; }
+
+/* knob value readout */
+.apc-knob-value {
+  font-size: .55rem; font-weight: 600; color: var(--ink);
+  font-variant-numeric: tabular-nums; margin-top: .1rem;
+}
+
+/* active category chip */
+.mv-chip-active, .mv-chip-active:hover {
+  background: var(--accent); color: var(--plate);
+  border-color: var(--accent);
+}
+
+/* OAC AUTO dims the distance knobs */
+.mv-dim { opacity: .4; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="apc-plate">
+    <div class="apc-cell apc-section" id="sec-mast" style="left:0rem;top:0rem;width:62.5rem;height:4rem;"><span class="apc-sec-tag"></span></div>
+    <div class="apc-cell apc-section" id="sec-locker" style="left:0rem;top:4.5rem;width:16.5rem;height:29.5rem;"><span class="apc-sec-tag">MIC LOCKER &middot; 64 MICS</span></div>
+    <div class="apc-cell apc-section" id="sec-radar" style="left:16.5rem;top:4.5rem;width:20rem;height:29rem;"><span class="apc-sec-tag">POLAR PATTERN</span></div>
+    <div class="apc-cell apc-section" id="sec-voicing" style="left:37rem;top:4.5rem;width:18.5rem;height:29rem;"><span class="apc-sec-tag">VOICING</span></div>
+    <div class="apc-cell apc-section" id="sec-oac" style="left:0rem;top:34rem;width:62.5rem;height:4.75rem;"><span class="apc-sec-tag">OFF-AXIS CORRECTION</span></div>
+    <div class="apc-cell apc-ctl-label" id="ctl-brand" style="left:1rem;top:0.75rem;width:10rem;height:2.5rem;">MICVAULT</div>
+    <div class="apc-cell apc-screen" id="ctl-modelScreen" data-param="micModel" style="left:12rem;top:0.75rem;width:20rem;height:2.5rem;">LC-01 GOLD BOTTLE</div>
+    <button class="apc-cell apc-chip" id="ctl-chipAll" style="left:33.25rem;top:1rem;width:3.25rem;height:2rem;">ALL</button>
+    <button class="apc-cell apc-chip" id="ctl-chipLC" style="left:36.75rem;top:1rem;width:3.25rem;height:2rem;">LC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSC" style="left:40.25rem;top:1rem;width:3.25rem;height:2rem;">SC</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDM" style="left:43.75rem;top:1rem;width:3.25rem;height:2rem;">DM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipRM" style="left:47.25rem;top:1rem;width:3.25rem;height:2rem;">RM</button>
+    <button class="apc-cell apc-chip" id="ctl-chipSR" style="left:50.75rem;top:1rem;width:3.25rem;height:2rem;">SR</button>
+    <div class="apc-cell apc-flip" id="ctl-micLocker" style="left:0.5rem;top:5.25rem;width:15.5rem;height:28.25rem;"></div>
+    <div class="apc-cell apc-well" id="ctl-polarRadar" style="left:17rem;top:5.25rem;width:19rem;height:19rem;"><canvas data-fit="fit_polarRadar"></canvas></div>
+    <div class="apc-cell apc-flip" id="ctl-micInfo" style="left:17rem;top:25rem;width:19rem;height:8.25rem;"></div>
+    <div class="apc-cell apc-knob" id="ctl-pattern" data-param="pattern" style="left:37.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PATTERN</div></div>
+    <div class="apc-cell apc-knob" id="ctl-axis" data-param="axis" style="left:43.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">AXIS °</div></div>
+    <div class="apc-cell apc-knob" id="ctl-proximityEQ" data-param="proximityEQ" style="left:49.5rem;top:5.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PROX EQ</div></div>
+    <div class="apc-cell apc-flip" id="ctl-lowCut" data-param="lowCut" style="left:37.5rem;top:12.5rem;width:5rem;height:6rem;"><button class="apc-flip-cap"><span class="apc-flip-value">OFF</span></button><div class="apc-ctl-label">LOW CUT</div></div>
+    <div class="apc-cell apc-knob" id="ctl-pad" data-param="pad" style="left:43.5rem;top:12.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PAD</div></div>
+    <div class="apc-cell apc-knob" id="ctl-outputGain" data-param="outputGain" style="left:49.5rem;top:12.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">OUTPUT</div></div>
+    <button class="apc-cell apc-chip" id="ctl-native" title="Set PATTERN to this microphone's own pattern" style="left:37.5rem;top:21rem;width:5rem;height:2rem;">NATIVE</button>
+    <div class="apc-cell apc-knob" id="ctl-colour" data-param="colour" style="left:43.5rem;top:19.5rem;width:5rem;height:6rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">COLOR</div></div>
+    <button class="apc-cell apc-psw" id="ctl-phaseInvert" data-param="phaseInvert" aria-checked="false" style="left:49.5rem;top:21rem;width:5rem;height:1.75rem;"><span class="led"></span><span>PHASE</span></button>
+    <div class="apc-cell apc-fader" id="ctl-mix" data-param="mix" style="left:56rem;top:5.5rem;width:5rem;height:19rem;"><div class="apc-fader-track"><div class="apc-fader-cap"></div></div><div class="apc-ctl-label">MIX</div></div>
+    <div class="apc-cell apc-well" id="ctl-outputMeter" style="left:56rem;top:25.5rem;width:5rem;height:6.5rem;"><canvas data-fit="fit_outputMeter"></canvas></div>
+    <button class="apc-cell apc-psw" id="ctl-oacEnable" data-param="oacEnable" aria-checked="false" style="left:1.5rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>IN</span></button>
+    <button class="apc-cell apc-psw" id="ctl-oacAuto" data-param="oacAuto" aria-checked="false" style="left:7rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>AUTO</span></button>
+    <button class="apc-cell apc-psw" id="ctl-oacReverse" data-param="oacReverse" aria-checked="false" style="left:12.5rem;top:35.5rem;width:5rem;height:1.75rem;"><span class="led"></span><span>REV</span></button>
+    <div class="apc-cell apc-knob" id="ctl-oacPattern" data-param="oacPattern" style="left:18.5rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">PATTERN</div></div>
+    <div class="apc-cell apc-knob" id="ctl-onDist" data-param="onDist" style="left:23.75rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">ON DIST</div></div>
+    <div class="apc-cell apc-knob" id="ctl-offDist" data-param="offDist" style="left:29rem;top:34.5rem;width:4.25rem;height:4rem;"><div class="apc-knob-dial"><div class="apc-knob-pointer"></div></div><div class="apc-ctl-label">OFF DIST</div></div>
+    <button class="apc-cell apc-chip" id="ctl-chipVocals" style="left:34.5rem;top:35.5rem;width:4.5rem;height:2rem;">VOCALS</button>
+    <button class="apc-cell apc-chip" id="ctl-chipDrums" style="left:39.5rem;top:35.5rem;width:4.5rem;height:2rem;">DRUMS</button>
+    <button class="apc-cell apc-chip" id="ctl-chipVoiceover" style="left:44.5rem;top:35.5rem;width:4.75rem;height:2rem;">VOICE-OVER</button>
+    <button class="apc-cell apc-chip" id="ctl-chipGuitar" style="left:49.75rem;top:35.5rem;width:4.5rem;height:2rem;">GUITAR</button>
+    <div class="apc-cell apc-grip" id="ctl-resizeGrip" style="left:59.25rem;top:35.75rem;width:3rem;height:2.75rem;" title="Drag to resize"></div>
+</div>
+<script>
+window.Juce = (function(){
+/*!
+  ==============================================================================
+
+   This file is part of the JUCE framework.
+   Copyright (c) Raw Material Software Limited
+
+   JUCE is an open source framework subject to commercial or open source
+   licensing.
+
+   By downloading, installing, or using the JUCE framework, or combining the
+   JUCE framework with any other source code, object code, content or any other
+   copyrightable work, you agree to the terms of the JUCE End User Licence
+   Agreement, and all incorporated terms including the JUCE Privacy Policy and
+   the JUCE Website Terms of Service, as applicable, which will bind you. If you
+   do not agree to the terms of these agreements, we will not license the JUCE
+   framework to you, and you must discontinue the installation or download
+   process and cease use of the JUCE framework.
+
+   JUCE End User Licence Agreement: https://juce.com/legal/juce-9-licence/
+   JUCE Privacy Policy: https://juce.com/juce-privacy-policy
+   JUCE Website Terms of Service: https://juce.com/juce-website-terms-of-service/
+
+   Or:
+
+   You may also use this code under the terms of the AGPLv3:
+   https://www.gnu.org/licenses/agpl-3.0.en.html
+
+   THE JUCE FRAMEWORK IS PROVIDED "AS IS" WITHOUT ANY WARRANTY, AND ALL
+   WARRANTIES, WHETHER EXPRESSED OR IMPLIED, INCLUDING WARRANTY OF
+   MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE, ARE DISCLAIMED.
+
+  ==============================================================================
+*/
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __typeError = (msg) => {
+  throw TypeError(msg);
+};
+var __objRest = (source, exclude) => {
+  var target = {};
+  for (var prop in source)
+    if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+      target[prop] = source[prop];
+  if (source != null && __getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(source)) {
+      if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+        target[prop] = source[prop];
+    }
+  return target;
+};
+var __accessCheck = (obj, member, msg) => member.has(obj) || __typeError("Cannot " + msg);
+var __privateAdd = (obj, member, value) => member.has(obj) ? __typeError("Cannot add the same private member more than once") : member instanceof WeakSet ? member.add(obj) : member.set(obj, value);
+var __privateMethod = (obj, member, method) => (__accessCheck(obj, member, "access private method"), method);
+
+// src/check_native_interop.ts
+var JuceInitialisationData = class {
+  constructor() {
+    this.__juce__platform = [];
+    this.__juce__functions = [];
+    this.__juce__registeredGlobalEventIds = [];
+    this.__juce__sliders = [];
+    this.__juce__toggles = [];
+    this.__juce__comboBoxes = [];
+  }
+};
+var ListenerList = class {
+  constructor() {
+    this.listeners = /* @__PURE__ */ new Map();
+    this.listenerId = 0;
+  }
+  addListener(fn) {
+    const newListenerId = this.listenerId++;
+    this.listeners.set(newListenerId, fn);
+    return newListenerId;
+  }
+  removeListener(id) {
+    if (this.listeners.has(id)) {
+      this.listeners.delete(id);
+    }
+  }
+  callListeners(payload) {
+    for (const [, value] of this.listeners) {
+      value(payload);
+    }
+  }
+};
+var EventListenerList = class {
+  constructor() {
+    this.eventListeners = /* @__PURE__ */ new Map();
+  }
+  addEventListener(eventId, fn) {
+    let list = this.eventListeners.get(eventId);
+    if (!list) {
+      list = new ListenerList();
+      this.eventListeners.set(eventId, list);
+    }
+    const id = list.addListener(fn);
+    return [eventId, id];
+  }
+  removeEventListener([eventId, id]) {
+    var _a;
+    (_a = this.eventListeners.get(eventId)) == null ? void 0 : _a.removeListener(id);
+  }
+  emitEvent(eventId, object) {
+    var _a;
+    (_a = this.eventListeners.get(eventId)) == null ? void 0 : _a.callListeners(object);
+  }
+};
+var Backend = class {
+  constructor() {
+    this.listeners = new EventListenerList();
+  }
+  /**
+   * Registers a function to listen to events emitted by the backend. The backend can
+   * emit such events by calling WebBrowserComponent::emitEventIfBrowserIsVisible.
+   *
+   * @param eventId The identifier of the emitted event.
+   * @param fn      The function to be called when the event is received.
+   */
+  addEventListener(eventId, fn) {
+    return this.listeners.addEventListener(eventId, fn);
+  }
+  removeEventListener(handle) {
+    this.listeners.removeEventListener(handle);
+  }
+  /**
+   * Sends an event from the frontend to the native backend.
+   *
+   * @param eventId The identifier of the event to emit.
+   * @param object  The payload to send along with the event.
+   */
+  emitEvent(eventId, object) {
+    window.__JUCE__.postMessage(
+      JSON.stringify({ eventId, payload: object })
+    );
+  }
+  /**
+   * Internal function called by the JUCE backend implementation.
+   *
+   * User Javascript code running inside the WebView should not call this
+   * function.
+   *
+   * @param eventId The identifier of the event to emit.
+   * @param object  The JSON-encoded payload to send along with the event.
+   */
+  emitByBackend(eventId, object) {
+    this.listeners.emitEvent(eventId, JSON.parse(object));
+  }
+};
+if (typeof window.__JUCE__ !== "undefined" && typeof window.__JUCE__.getAndroidUserScripts !== "undefined" && typeof window.inAndroidUserScriptEval === "undefined") {
+  window.inAndroidUserScriptEval = true;
+  (0, eval)(window.__JUCE__.getAndroidUserScripts());
+  delete window.inAndroidUserScriptEval;
+}
+if (typeof window.__JUCE__ === "undefined") {
+  console.warn(
+    "The 'window.__JUCE__' object is undefined. Native integration features will not work. Defining a placeholder 'window.__JUCE__' object."
+  );
+  window.__JUCE__ = {};
+}
+if (typeof window.__JUCE__.postMessage === "undefined") {
+  window.__JUCE__.postMessage = function() {
+  };
+}
+if (typeof window.__JUCE__.initialisationData === "undefined") {
+  window.__JUCE__.initialisationData = new JuceInitialisationData();
+}
+if (typeof window.__JUCE__.backend === "undefined") {
+  window.__JUCE__.backend = new Backend();
+}
+
+// src/index.ts
+var PromiseHandler = class {
+  constructor() {
+    this.lastPromiseId = 0;
+    this.promises = /* @__PURE__ */ new Map();
+    window.__JUCE__.backend.addEventListener("__juce__complete", (payload) => {
+      const { promiseId, result } = payload;
+      const entry = this.promises.get(promiseId);
+      if (entry) {
+        entry.resolve(result);
+        this.promises.delete(promiseId);
+      }
+    });
+  }
+  createPromise() {
+    const promiseId = this.lastPromiseId++;
+    const result = new Promise((resolve, reject) => {
+      this.promises.set(promiseId, { resolve, reject });
+    });
+    return [promiseId, result];
+  }
+};
+var promiseHandler = new PromiseHandler();
+function getNativeFunction(name) {
+  if (!window.__JUCE__.initialisationData.__juce__functions.includes(name))
+    console.warn(
+      `Creating native function binding for '${name}', which is unknown to the backend`
+    );
+  const f = (...args) => {
+    const [promiseId, result] = promiseHandler.createPromise();
+    window.__JUCE__.backend.emitEvent("__juce__invoke", {
+      name,
+      params: args,
+      resultId: promiseId
+    });
+    return result;
+  };
+  return f;
+}
+var versionCheckFunctionName = "__juce__reportJuceFrameworkWebViewVersion";
+if (window.__JUCE__.initialisationData.__juce__functions.includes(
+  versionCheckFunctionName
+)) {
+  getNativeFunction(versionCheckFunctionName)(
+    "1.0.0"
+  ).then((backendVersion) => {
+    if (backendVersion !== "1.0.0") {
+      console.warn(
+        `The backend expected a @juce-framework/webview version of ${backendVersion}, but got ${"1.0.0"}. You should use matching backend and frontend versions.`
+      );
+    }
+  });
+}
+var ListenerList2 = class {
+  constructor() {
+    this.listeners = /* @__PURE__ */ new Map();
+    this.listenerId = 0;
+  }
+  addListener(fn) {
+    const newListenerId = this.listenerId++;
+    this.listeners.set(newListenerId, fn);
+    return newListenerId;
+  }
+  removeListener(id) {
+    if (this.listeners.has(id)) {
+      this.listeners.delete(id);
+    }
+  }
+  callListeners() {
+    for (const [, value] of this.listeners) {
+      value();
+    }
+  }
+};
+var BasicControl_valueChangedEventId = "valueChanged";
+var BasicControl_propertiesChangedId = "propertiesChanged";
+var SliderControl_sliderDragStartedEventId = "sliderDragStarted";
+var SliderControl_sliderDragEndedEventId = "sliderDragEnded";
+var SliderState = class {
+  constructor(name) {
+    this.scaledValue = 0;
+    this.properties = {
+      start: 0,
+      end: 1,
+      skew: 1,
+      name: "",
+      label: "",
+      numSteps: 100,
+      interval: 0,
+      parameterIndex: -1
+    };
+    this.valueChangedEvent = new ListenerList2();
+    this.propertiesChangedEvent = new ListenerList2();
+    if (!window.__JUCE__.initialisationData.__juce__sliders.includes(name))
+      console.warn(
+        "Creating SliderState for '" + name + "', which is unknown to the backend"
+      );
+    this.name = name;
+    this.identifier = "__juce__slider" + this.name;
+    window.__JUCE__.backend.addEventListener(
+      this.identifier,
+      (event) => this.handleEvent(event)
+    );
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: "requestInitialUpdate"
+    });
+  }
+  /**
+   * Sets the normalised value of the corresponding backend parameter. This value is always in the
+   * [0, 1] range (inclusive).
+   *
+   * The meaning of this range is the same as in the case of
+   * AudioProcessorParameter::getValue() (C++).
+   *
+   * @param {String} name
+   */
+  setNormalisedValue(newValue) {
+    this.scaledValue = this.snapToLegalValue(
+      this.normalisedToScaledValue(newValue)
+    );
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: BasicControl_valueChangedEventId,
+      value: this.scaledValue
+    });
+  }
+  /**
+   * This function should be called first thing when the user starts interacting with the slider.
+   */
+  sliderDragStarted() {
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: SliderControl_sliderDragStartedEventId
+    });
+  }
+  /**
+   * This function should be called when the user finished the interaction with the slider.
+   */
+  sliderDragEnded() {
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: SliderControl_sliderDragEndedEventId
+    });
+  }
+  /** Internal. */
+  handleEvent(event) {
+    const e = event;
+    if (e.eventType === BasicControl_valueChangedEventId) {
+      this.scaledValue = e.value;
+      this.valueChangedEvent.callListeners();
+    }
+    if (e.eventType === BasicControl_propertiesChangedId) {
+      let _a = e, { eventType: _ } = _a, rest = __objRest(_a, ["eventType"]);
+      this.properties = rest;
+      this.propertiesChangedEvent.callListeners();
+    }
+  }
+  /**
+   * Returns the scaled value of the parameter. This corresponds to the return value of
+   * NormalisableRange::convertFrom0to1() (C++). This value will differ from a linear
+   * [0, 1] range if a non-default NormalisableRange was set for the parameter.
+   */
+  getScaledValue() {
+    return this.scaledValue;
+  }
+  /**
+   * Returns the normalised value of the corresponding backend parameter. This value is always in the
+   * [0, 1] range (inclusive).
+   *
+   * The meaning of this range is the same as in the case of
+   * AudioProcessorParameter::getValue() (C++).
+   *
+   * @param {String} name
+   */
+  getNormalisedValue() {
+    return Math.pow(
+      (this.scaledValue - this.properties.start) / (this.properties.end - this.properties.start),
+      this.properties.skew
+    );
+  }
+  /** Internal. */
+  normalisedToScaledValue(normalisedValue) {
+    return Math.pow(normalisedValue, 1 / this.properties.skew) * (this.properties.end - this.properties.start) + this.properties.start;
+  }
+  /** Internal. */
+  snapToLegalValue(value) {
+    const interval = this.properties.interval;
+    if (interval == 0) return value;
+    const start = this.properties.start;
+    const clamp = (val, min = 0, max = 1) => Math.max(min, Math.min(max, val));
+    return clamp(
+      start + interval * Math.floor((value - start) / interval + 0.5),
+      this.properties.start,
+      this.properties.end
+    );
+  }
+};
+var sliderStates = /* @__PURE__ */ new Map();
+for (const sliderName of window.__JUCE__.initialisationData.__juce__sliders)
+  sliderStates.set(sliderName, new SliderState(sliderName));
+function getSliderState(name) {
+  let state = sliderStates.get(name);
+  if (!state) {
+    state = new SliderState(name);
+    sliderStates.set(name, state);
+  }
+  return state;
+}
+var ToggleState = class {
+  constructor(name) {
+    this.value = false;
+    this.properties = {
+      name: "",
+      parameterIndex: -1
+    };
+    this.valueChangedEvent = new ListenerList2();
+    this.propertiesChangedEvent = new ListenerList2();
+    if (!window.__JUCE__.initialisationData.__juce__toggles.includes(name))
+      console.warn(
+        "Creating ToggleState for '" + name + "', which is unknown to the backend"
+      );
+    this.name = name;
+    this.identifier = "__juce__toggle" + this.name;
+    window.__JUCE__.backend.addEventListener(
+      this.identifier,
+      (event) => this.handleEvent(event)
+    );
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: "requestInitialUpdate"
+    });
+  }
+  /** Returns the value corresponding to the associated WebToggleRelay's (C++) state. */
+  getValue() {
+    return this.value;
+  }
+  /** Informs the backend to change the associated WebToggleRelay's (C++) state. */
+  setValue(newValue) {
+    this.value = newValue;
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: BasicControl_valueChangedEventId,
+      value: this.value
+    });
+  }
+  /** Internal. */
+  handleEvent(event) {
+    const e = event;
+    if (e.eventType == BasicControl_valueChangedEventId) {
+      this.value = e.value;
+      this.valueChangedEvent.callListeners();
+    }
+    if (e.eventType == BasicControl_propertiesChangedId) {
+      let _a = e, { eventType: _ } = _a, rest = __objRest(_a, ["eventType"]);
+      this.properties = rest;
+      this.propertiesChangedEvent.callListeners();
+    }
+  }
+};
+var toggleStates = /* @__PURE__ */ new Map();
+for (const name of window.__JUCE__.initialisationData.__juce__toggles)
+  toggleStates.set(name, new ToggleState(name));
+function getToggleState(name) {
+  let state = toggleStates.get(name);
+  if (!state) {
+    state = new ToggleState(name);
+    toggleStates.set(name, state);
+  }
+  return state;
+}
+var ComboBoxState = class {
+  constructor(name) {
+    this.value = 0;
+    this.properties = {
+      name: "",
+      parameterIndex: -1,
+      choices: []
+    };
+    this.valueChangedEvent = new ListenerList2();
+    this.propertiesChangedEvent = new ListenerList2();
+    if (!window.__JUCE__.initialisationData.__juce__comboBoxes.includes(name))
+      console.warn(
+        "Creating ComboBoxState for '" + name + "', which is unknown to the backend"
+      );
+    this.name = name;
+    this.identifier = "__juce__comboBox" + this.name;
+    window.__JUCE__.backend.addEventListener(
+      this.identifier,
+      (event) => this.handleEvent(event)
+    );
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: "requestInitialUpdate"
+    });
+  }
+  /**
+   * Returns the value corresponding to the associated WebComboBoxRelay's (C++) state.
+   *
+   * This is an index identifying which element of the properties.choices array is currently
+   * selected.
+   */
+  getChoiceIndex() {
+    return Math.round(this.value * (this.properties.choices.length - 1));
+  }
+  /**
+   * Informs the backend to change the associated WebComboBoxRelay's (C++) state.
+   *
+   * This should be called with the index identifying the selected element from the
+   * properties.choices array.
+   */
+  setChoiceIndex(index) {
+    const numItems = this.properties.choices.length;
+    this.value = numItems > 1 ? index / (numItems - 1) : 0;
+    window.__JUCE__.backend.emitEvent(this.identifier, {
+      eventType: BasicControl_valueChangedEventId,
+      value: this.value
+    });
+  }
+  /** Internal. */
+  handleEvent(event) {
+    const e = event;
+    if (e.eventType == BasicControl_valueChangedEventId) {
+      this.value = e.value;
+      this.valueChangedEvent.callListeners();
+    }
+    if (e.eventType == BasicControl_propertiesChangedId) {
+      let _a = e, { eventType: _ } = _a, rest = __objRest(_a, ["eventType"]);
+      this.properties = rest;
+      this.propertiesChangedEvent.callListeners();
+    }
+  }
+};
+var comboBoxStates = /* @__PURE__ */ new Map();
+for (const name of window.__JUCE__.initialisationData.__juce__comboBoxes)
+  comboBoxStates.set(name, new ComboBoxState(name));
+function getComboBoxState(name) {
+  let state = comboBoxStates.get(name);
+  if (!state) {
+    state = new ComboBoxState(name);
+    comboBoxStates.set(name, state);
+  }
+  return state;
+}
+function getBackendResourceAddress(path) {
+  const platform = window.__JUCE__.initialisationData.__juce__platform.length > 0 ? window.__JUCE__.initialisationData.__juce__platform[0] : "";
+  if (platform == "windows" || platform == "android")
+    return "https://juce.backend/" + path;
+  if (platform == "macos" || platform == "ios" || platform == "linux")
+    return "juce://juce.backend/" + path;
+  console.warn(
+    "getBackendResourceAddress() called, but no JUCE native backend is detected."
+  );
+  return path;
+}
+var _ControlParameterIndexUpdater_instances, getControlParameterIndex_fn;
+var ControlParameterIndexUpdater = class {
+  constructor(controlParameterIndexAnnotation) {
+    __privateAdd(this, _ControlParameterIndexUpdater_instances);
+    this.lastElement = null;
+    this.lastControlParameterIndex = -1;
+    this.controlParameterIndexAnnotation = controlParameterIndexAnnotation;
+  }
+  handleMouseMove(event) {
+    const currentElement = document.elementFromPoint(
+      event.clientX,
+      event.clientY
+    );
+    if (currentElement === this.lastElement) return;
+    this.lastElement = currentElement;
+    let controlParameterIndex = -1;
+    if (currentElement !== null)
+      controlParameterIndex = __privateMethod(this, _ControlParameterIndexUpdater_instances, getControlParameterIndex_fn).call(this, currentElement);
+    if (controlParameterIndex === this.lastControlParameterIndex) return;
+    this.lastControlParameterIndex = controlParameterIndex;
+    window.__JUCE__.backend.emitEvent(
+      "__juce__controlParameterIndexChanged",
+      controlParameterIndex
+    );
+  }
+};
+_ControlParameterIndexUpdater_instances = new WeakSet();
+//==============================================================================
+getControlParameterIndex_fn = function(element) {
+  const isValidNonRootElement = (e) => {
+    return e !== null && e !== document.documentElement;
+  };
+  while (isValidNonRootElement(element)) {
+    if (element.hasAttribute(this.controlParameterIndexAnnotation)) {
+      const attribute = element.getAttribute(
+        this.controlParameterIndexAnnotation
+      );
+      const attributeValue = Number(attribute);
+      if (attribute === null || Number.isNaN(attributeValue)) {
+        console.error(
+          `Expected the "${this.controlParameterIndexAnnotation}" attribute to be a number,
+             got "${attributeValue}". You should set this attribute to the parameterIndex member
+             of the corresponding SliderState, ToggleState or ComboBoxState object's properties.`
+        );
+        return -1;
+      }
+      return attributeValue;
+    }
+    element = element.parentElement;
+  }
+  return -1;
+};
+//# sourceMappingURL=index.js.map
+
+  return { getSliderState, getToggleState, getComboBoxState, getNativeFunction, getBackendResourceAddress, ControlParameterIndexUpdater };
+})();
+</script>
+<script>
+/* =============================================================================
+   apc-fit.js — APC UI kit runtime (classic script; attaches window.APC)
+   Layout geometry is pure CSS (see apc-core.css); this file covers only what
+   CSS cannot: canvas backing-store fit and the in-page resize grip.
+   webview-008: no ES modules — this file must stay classic-script safe.
+   ============================================================================= */
+(function () {
+  "use strict";
+
+  /* JUCE 9 injects window.__JUCE__ (upper case). A native call is the event
+     "__juce__invoke" { name, params:[...], resultId } sent through
+     __JUCE__.backend.emitEvent (same protocol as apc-bridge.js and JUCE's own
+     webview-interop library). Fire-and-forget here: the completion event is ignored.
+     The lower-case window.__juce__.invoke path never existed in JUCE 9 and is kept
+     only as a harmless fallback for old hosts. */
+  var callId = 0;
+  function invokeNative(name) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    var J = (typeof window !== "undefined") ? window.__JUCE__ : null;
+    if (J && J.backend && typeof J.backend.emitEvent === "function") {
+      try {
+        callId += 1;
+        J.backend.emitEvent("__juce__invoke", { name: name, params: args, resultId: "fit" + callId });
+        return true;
+      } catch (e) { return false; }
+    }
+    var legacy = (typeof window !== "undefined" && window.__juce__ &&
+                  typeof window.__juce__.invoke === "function") ? window.__juce__ : null;
+    if (!legacy) return false;
+    try { legacy.invoke.apply(legacy, [name].concat(args)); return true; }
+    catch (e2) { return false; }
+  }
+
+  /* ---- fitCanvas(cv, redraw[, opts]) ---------------------------------------
+     Keeps a canvas backing store at device resolution: width = CSS box * dpr.
+     redraw(ctx, w, h) paints in CSS px (ctx is pre-scaled by dpr).
+     Re-fits via ResizeObserver. Returns { dispose }. */
+  function fitCanvas(cv, redraw, opts) {
+    opts = opts || {};
+    var maxDpr = opts.maxDpr || 3;
+    function fit() {
+      var r = cv.getBoundingClientRect();
+      var dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      var w = Math.max(1, Math.round(r.width * dpr));
+      var h = Math.max(1, Math.round(r.height * dpr));
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w; cv.height = h;
+      }
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redraw(ctx, r.width, r.height);
+    }
+    fit();
+    var ro = (typeof ResizeObserver !== "undefined") ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(cv); else window.addEventListener("resize", fit);
+    return { dispose: function () { if (ro) ro.disconnect(); else window.removeEventListener("resize", fit); }, refit: fit };
+  }
+
+  /* ---- attachGrip(el[, opts]) ------------------------------------------------
+     In-page corner resize gripper. Forwards accumulated drag deltas (CSS px =
+     JUCE logical px) to the native `resizeGripStart` / `resizeGrip` functions.
+     Falls back to a no-op outside JUCE so the preview stays safe in a browser. */
+  function attachGrip(el, opts) {
+    opts = opts || {};
+    if (el.__apcGripAttached) return;       /* idempotent: mountKit() and the gripper component may both ask */
+    el.__apcGripAttached = true;
+    var origin = null;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      origin = { x: e.clientX, y: e.clientY };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      invokeNative("resizeGripStart");
+      e.preventDefault();
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!origin) return;
+      var dx = e.clientX - origin.x;
+      var dy = e.clientY - origin.y;
+      invokeNative("resizeGrip", Math.round(dx), Math.round(dy));
+      if (opts.onDrag) opts.onDrag(dx, dy);
+    });
+    function end() { if (origin) { origin = null; invokeNative("resizeGripEnd"); } }
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+  }
+
+  /* ---- mountKit(root) --------------------------------------------------------
+     Auto-wires kit elements inside root: every .apc-grip gets drag forwarding,
+     every canvas[data-fit] gets fitCanvas with an optional global redraw fn
+     named by data-fit. */
+  function mountKit(root) {
+    root = root || document;
+    Array.prototype.forEach.call(root.querySelectorAll(".apc-grip"), function (g) {
+      attachGrip(g);
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("canvas[data-fit]"), function (cv) {
+      var fn = window[cv.getAttribute("data-fit")];
+      if (typeof fn === "function") fitCanvas(cv, fn);
+    });
+  }
+
+  /* Extend, never replace: apc-kit.js / the kit-A components may already have created window.APC. */
+  var A = (window.APC = window.APC || {});
+  A.invokeNative = invokeNative;
+  A.fitCanvas = fitCanvas;
+  A.attachGrip = attachGrip;
+  A.mountKit = mountKit;
+})();
+
+</script>
+<script>
+/* MicVault UI application — classic script, all inline (webview-008). */
+(function () {
+  "use strict";
+
+  /* ---- catalog mirror (keep in sync with Source/CatalogData.h) ---- */
+  var MODELS = [
+    {"c":"LC-01","n":"Gold Bottle","f":0,"w":0.5,"d":"Legendary tube condenser with a large brass-style capsule — warm midrange, silky top. The first-call vocal mic."},
+    {"c":"LC-02","n":"Silver Bottle","f":0,"w":0.5,"d":"Same capsule family, tapered headbasket voicing — smoother and less colored than the Gold Bottle."},
+    {"c":"LC-03","n":"Vienna '65","f":0,"w":0.5,"d":"Mid-60s European tube design, warmer and darker voicing. Filter and pad fully modeled — the pad shifts tone."},
+    {"c":"LC-04","n":"Vienna NOS","f":0,"w":0.5,"d":"New-old-stock reissue of the Vienna — brighter and more modern than the original."},
+    {"c":"LC-05","n":"Estates Vintage","f":0,"w":0.5,"d":"1970s split-backplate workhorse. Slightly softer than its modern descendant; pad changes tone."},
+    {"c":"LC-06","n":"Estates Modern","f":0,"w":0.5,"d":"Current-production standard for broadcast and voice-over — brighter, lower noise."},
+    {"c":"LC-07","n":"Estates Extended","f":0,"w":0.5,"d":"Boutique modification of the Estates — extended low and high ends without extra sibilance."},
+    {"c":"LC-08","n":"Copenhagen","f":0,"w":0.5,"d":"Danish modern classic with a wide presence lift in the 3-12 kHz region."},
+    {"c":"LC-09","n":"Sheen '53","f":0,"w":0.5,"d":"1950s icon with a gorgeous high-end sheen — lush, breathy vocals without harshness."},
+    {"c":"LC-10","n":"Alpine Gold","f":0,"w":0.5,"d":"Rarest of the rare — Austrian export tube legend with a fully brass capsule."},
+    {"c":"LC-11","n":"Tokyo 800G","f":0,"w":0.5,"d":"Modern Japanese classic; the go-to for pop and hip-hop vocals."},
+    {"c":"LC-12","n":"Tokyo Warm","f":0,"w":0.5,"d":"Warm, smooth Japanese tube mic from the 1950s. Four-position filter modeled."},
+    {"c":"LC-13","n":"Tokyo Bright","f":0,"w":0.5,"d":"FET sibling of the Tokyo Warm — slightly brighter, great for dull sources."},
+    {"c":"LC-14","n":"Heyne Edition","f":0,"w":0.5,"d":"Boutique German legend, master-modified edition. Effortless top end."},
+    {"c":"LC-15","n":"Brass Ring","f":0,"w":0.5,"d":"Original brass-ringed capsule variant — sparkling top with a bit more low-end heft."},
+    {"c":"LC-16","n":"Nylon Ring","f":0,"w":0.5,"d":"Later neutral-voiced variant — flatter response, works well on many sources."},
+    {"c":"LC-17","n":"Vienna ULS","f":0,"w":0.5,"d":"Linear multi-pattern studio condenser, even in every pattern. The safe choice for strings, piano and voice."},
+    {"c":"LC-18","n":"Transformerless","f":0,"w":0.5,"d":"Modern transformerless variant — scooped mids, reduced distortion."},
+    {"c":"SC-01","n":"Modular Standard","f":1,"w":0.15,"d":"Modular end-address industry standard; full capsule complement modeled with two high-pass options."},
+    {"c":"SC-02","n":"Boom Pole","f":1,"w":0.55,"d":"Hollywood-standard shotgun for voice-over and ADR — forgiving off-axis for studio use."},
+    {"c":"DM-01","n":"Berlin Hyper","f":2,"w":0.65,"d":"Wide-range German hypercardioid moving coil: full lows and an open top, a studio favorite on drums, bass and voice."},
+    {"c":"DM-02","n":"Ballad Classic","f":2,"w":0.5,"d":"Large-diaphragm broadcast dynamic with presence boost and a sharp HF dip — the voice-over staple."},
+    {"c":"DM-03","n":"Kick Vintage '50s","f":2,"w":0.5,"d":"1950s kick classic with a unique tonal character and a big bass resonance — dial it with Proximity EQ."},
+    {"c":"DM-04","n":"Kick Modern","f":2,"w":0.5,"d":"Later version of the kick classic — filters tuned for a modern kick sound."},
+    {"c":"DM-05","n":"Tom Beige","f":2,"w":0.5,"d":"1960s beige large-diaphragm dynamic — warmer than current production; a tom and kick favorite."},
+    {"c":"DM-06","n":"Tom Script","f":2,"w":0.5,"d":"Early script-logo version — slightly more colored than its siblings."},
+    {"c":"DM-07","n":"Tom Black","f":2,"w":0.5,"d":"Current production black version — brighter and more modern."},
+    {"c":"DM-08","n":"Amp Classic '80s","f":2,"w":0.5,"d":"All-around dynamic that shines on electric guitar — smooth top, controlled lows."},
+    {"c":"RM-01","n":"BBC Overhead","f":3,"w":1,"d":"Mid-1950s broadcast ribbon with inherent HF roll-off — a drum-overhead classic."},
+    {"c":"RM-02","n":"Broadcast Satin","f":3,"w":1,"d":"Iconic desk ribbon, multi-pattern with an acoustical labyrinth — the bright of the pair."},
+    {"c":"RM-03","n":"Broadcast Umber","f":3,"w":1,"d":"Same desk ribbon, darker and smoother unit."},
+    {"c":"RM-04","n":"Modern Ribbon","f":3,"w":1,"d":"The ribbon that set the modern standard. Rear side is brighter — set Axis to 180° for the alternate voice."},
+    {"c":"RM-05","n":"Hyper Vintage","f":3,"w":0.75,"d":"1960s hyper-cardioid ribbon with excellent off-axis rejection."},
+    {"c":"SR-01","n":"Reference Linear","f":4,"w":0.5,"d":"Ruler-flat 20 Hz - 20 kHz on-axis response with an extremely smooth, well-controlled off-axis response."},
+    {"c":"SR-02","n":"Reference Diffuse","f":4,"w":0.05,"d":"Flat diffuse-field response for room miking and reverberant capture."},
+    {"c":"SR-03","n":"Reference Direct","f":4,"w":0.5,"d":"Unprocessed direct output — pattern, axis, and proximity remain fully adjustable."},
+    {"c":"LC-19","n":"Hamburg Forty-Nine","f":0,"w":0.5,"d":"Remote-pattern broadcast tube mic: full, close and very smooth. The mic of the great crooners and jazz singers."},
+    {"c":"LC-20","n":"Gold Bottle FET","f":0,"w":0.5,"d":"Transistor version of the Gold Bottle: hard, thick and forward. The standard outside-kick and bass-cab mic."},
+    {"c":"LC-21","n":"Berlin Eighty-Nine","f":0,"w":0.5,"d":"Five-pattern studio condenser with a very even response in every pattern. Unhyped, dense midrange."},
+    {"c":"LC-22","n":"Berlin One-Seventy","f":0,"w":0.5,"d":"Transformerless large condenser: silky, polite and full. Loved on strings, sax and bright voices."},
+    {"c":"LC-23","n":"Rhine VM","f":0,"w":0.5,"d":"Hand-built German tube flagship: huge, open and detailed, with an expensive sounding air."},
+    {"c":"LC-24","n":"California Gold","f":0,"w":0.5,"d":"Boutique Californian tube reference: big lows, vivid air and little in the way of the voice."},
+    {"c":"LC-25","n":"Abbey Red","f":0,"w":0.5,"d":"British mic with a tube preamp in its body: warm, rich and driven, a vocal chain in one piece."},
+    {"c":"LC-26","n":"Karlsruhe Vocal","f":0,"w":0.5,"d":"Vocal mic from a small-capsule maker: clean, natural and quick, no added size and no harshness."},
+    {"c":"LC-27","n":"Tokyo Rectangle","f":0,"w":0.5,"d":"Four rectangular diaphragms working as one: extreme detail and very low noise. Voice and acoustic guitar up close."},
+    {"c":"LC-28","n":"Tokyo Two-Way","f":0,"w":0.5,"d":"Two capsules, one for the lows and one for the highs: flat to the edges of hearing. Orchestra, piano, room."},
+    {"c":"LC-29","n":"Blue Bottle","f":0,"w":0.5,"d":"Tube mic with changeable lollipop capsules, here the big cardioid: lush lows and a forward upper mid."},
+    {"c":"SC-03","n":"Berlin Tube Pencil","f":1,"w":0.5,"d":"1950s miniature tube cardioid: sweet, round transients. Acoustic guitar, overheads, strings."},
+    {"c":"SC-04","n":"Berlin Eighty-Four","f":1,"w":0.5,"d":"The small condenser other small condensers are compared with: flat, smooth off axis, never harsh."},
+    {"c":"SC-05","n":"Karlsruhe Tube","f":1,"w":0.5,"d":"Vintage tube small condenser with an airy, delicate top end. Beautiful on strings and drum overheads."},
+    {"c":"SC-06","n":"Karlsruhe Four","f":1,"w":0.5,"d":"Modular classical-recording standard: neutral, transparent and the same sound from every side."},
+    {"c":"SC-07","n":"Danish Omni","f":1,"w":0.03,"d":"Precision omni from the measurement world: deep, true lows and an open top. Choir, piano, room."},
+    {"c":"SC-08","n":"Danish Cardioid","f":1,"w":0.5,"d":"Precision cardioid with linear off-axis sound. Close work on acoustic instruments without color."},
+    {"c":"SC-09","n":"Vienna Tube Pencil","f":1,"w":0.5,"d":"Austrian tube pencil with a brass-ring style sheen: sparkling cymbals and steel strings."},
+    {"c":"SC-10","n":"Santa Cruz Side","f":1,"w":0.5,"d":"Side-address drum specialist made for close miking: fast snare and tom attack, tight lows."},
+    {"c":"SC-11","n":"Hanover Forty","f":1,"w":0.5,"d":"RF condenser with a push-pull capsule: extremely clean and quiet. Classical spot mic and foley."},
+    {"c":"SC-12","n":"Berlin Sphere","f":1,"w":0.05,"d":"Tube omni with the capsule set in a sphere: lifted top, solid lows. The main-array sound of film scoring."},
+    {"c":"DM-09","n":"Broadcast Twenty","f":2,"w":0.5,"d":"Large-diaphragm broadcast dynamic with almost no proximity effect: even, full and calm at any distance."},
+    {"c":"DM-10","n":"Hanover Gold","f":2,"w":0.68,"d":"The dynamic that sounds like a condenser: supercardioid, extended, precise. Snare, cabs, voice."},
+    {"c":"DM-11","n":"Motown Gun","f":2,"w":0.5,"d":"Heavy 1960s American dynamic, heard on countless soul records: thick mids and a hard, musical edge."},
+    {"c":"RM-06","n":"Hollywood Forty-Four","f":3,"w":1,"d":"The big Hollywood ribbon: enormous lows and a dark, velvet top. Voices, brass and strings with size."},
+    {"c":"RM-07","n":"Hollywood Skunk","f":3,"w":0.62,"d":"Rare film-stage supercardioid ribbon: vintage warmth with rejection. Kick, horns, guitar cabs."},
+    {"c":"RM-08","n":"Pasadena Ribbon","f":3,"w":1,"d":"Modern ribbon with a large old-style element: open and natural with deep lows. Overheads and room."},
+    {"c":"RM-09","n":"Heilbronn Eight","f":3,"w":1,"d":"Double-ribbon figure-8, the brightest of the ribbons: light, detailed, and the ideal side mic for M/S."},
+    {"c":"RM-10","n":"Burbank Tube Ribbon","f":3,"w":1,"d":"Active ribbon with a tube head amp: the smooth ribbon top with condenser size and level."}
+  ];
+  var FAMS = ["LC", "SC", "DM", "RM", "SR"];
+  // the locker lists the mics by family and code; i stays the parameter's index
+  var ORDER = MODELS.map(function (m, i) { return i; }).sort(function (a, b) {
+    return MODELS[a].f - MODELS[b].f || (MODELS[a].c < MODELS[b].c ? -1 : 1);
+  });
+
+  var hasJuce = typeof window.__JUCE__ !== "undefined"
+             && typeof window.__JUCE__.initialisationData !== "undefined";
+  var Juce = window.Juce || {};
+
+  /* ---- reactive snapshot (used for radar + locker when no backend yet) ---- */
+  var ui = { pattern: 0.5, oacPattern: 0.5, oacEnable: false, oacReverse: false, model: 0 };
+  var radarHandle = null, radarPending = false;
+  function scheduleRadar() {
+    if (radarPending) return;
+    radarPending = true;
+    requestAnimationFrame(function () {
+      radarPending = false;
+      if (radarHandle && radarHandle.refit) radarHandle.refit();
+    });
+  }
+
+  function fmtHelpers() {
+    var distN = function (m) { return (m - 0.1) / 4.9; };
+    var distOff = function (m) { return (m - 0.1) / 9.9; };
+    return { distN: distN, distOff: distOff };
+  }
+  var fmt = fmtHelpers();
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (window.APC) APC.mountKit(document);
+    mountRadar();
+    mountMeter();
+
+    var host = document.getElementById("ctl-micLocker");
+    host.classList.add("mv-locker");
+    var info = document.getElementById("ctl-micInfo");
+    info.classList.add("mv-info");
+
+    renderLocker();
+    renderInfo(0);
+    if (hasJuce) bindBackend();
+    else { renderLocker(); updateModelScreen(0); }
+  });
+
+  /* ---- polar radar ------------------------------------------------------ */
+  function mountRadar() {
+    var well = document.getElementById("ctl-polarRadar");
+    var cv = well.querySelector("canvas");
+    radarHandle = APC.fitCanvas(cv, drawRadar);
+  }
+
+  function patternCurve(w, reversed) {
+    // returns r(phi) in [0..1] magnitude and sign, phi measured from front (up)
+    var we = reversed ? -w : w;
+    return function (phi) {
+      return (1 - w) + we * Math.cos(phi);
+    };
+  }
+
+  function drawRadar(ctx, w, h) {
+    var st = getComputedStyle(document.documentElement);
+    var ink2 = st.getPropertyValue("--ink-2").trim() || "#a0a0a5";
+    var accent = st.getPropertyValue("--accent").trim() || "#FFC300";
+    var rule = st.getPropertyValue("--rule").trim() || "#3a3a45";
+
+    ctx.clearRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2;
+    var R = Math.min(w, h) * 0.42;
+
+    // concentric rings
+    ctx.strokeStyle = rule; ctx.lineWidth = 1; ctx.setLineDash([]);
+    [0.25, 0.5, 0.75, 1.0].forEach(function (k) {
+      ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy);
+    ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+
+    function drawCurve(rf, color, dash, lw) {
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash);
+      [false, true].forEach(function (negative) {
+        ctx.beginPath();
+        var started = false;
+        for (var i = 0; i <= 240; i++) {
+          var phi = (i / 240) * Math.PI * 2;
+          var r = rf(phi);
+          if ((r < 0) !== negative) { started = false; continue; }
+          var rr = R * Math.abs(r);
+          var x = cx + Math.sin(phi) * rr;
+          var y = cy - Math.cos(phi) * rr;
+          if (!started) { ctx.moveTo(x, y); started = true; }
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+    }
+
+    // ghost: model native pattern
+    var m = MODELS[ui.model] || MODELS[0];
+    drawCurve(patternCurve(m.w, false), "rgba(160,160,165,0.45)", [3, 4], 1);
+
+    // active pattern
+    drawCurve(patternCurve(ui.pattern, ui.oacReverse && ui.oacEnable ? false : ui.oacReverse), accent, [], 1.75);
+
+    // correction target (dashed) when IN engaged
+    if (ui.oacEnable)
+      drawCurve(patternCurve(ui.oacPattern, ui.oacReverse), accent, [5, 4], 1.25);
+  }
+
+  /* ---- output meter ------------------------------------------------------ */
+  var meterHold = [0, 0], meterVal = [0, 0];
+  function mountMeter() {
+    var well = document.getElementById("ctl-outputMeter");
+    var cv = well.querySelector("canvas");
+    var meter = APC.fitCanvas(cv, function (ctx, w, h) { drawMeter(ctx, w, h); });
+    if (hasJuce && Juce.getNativeFunction) {
+      var getMeter = Juce.getNativeFunction("getMeterLevel");
+      (function poll() {
+        getMeter().then(function (res) {
+          if (res) {
+            meterVal[0] = Math.max(0, Math.min(1, res.l || 0));
+            meterVal[1] = Math.max(0, Math.min(1, res.r || 0));
+            if (meter && meter.refit) meter.refit();
+          }
+        }).catch(function () {});
+        setTimeout(poll, 50);
+      })();
+    }
+  }
+
+  function drawMeter(ctx, w, h) {
+    var st = getComputedStyle(document.documentElement);
+    var accent = st.getPropertyValue("--accent").trim() || "#FFC300";
+    var cyan = st.getPropertyValue("--accent-cyan").trim() || "#00FFF0";
+    var rule = st.getPropertyValue("--rule").trim() || "#3a3a45";
+    ctx.clearRect(0, 0, w, h);
+    var pad = w * 0.22;
+    var bw = (w - pad * 2 - 2) / 2;
+    for (var ch = 0; ch < 2; ch++) {
+      meterHold[ch] = Math.max(meterVal[ch], meterHold[ch] * 0.985);
+      var x = pad + ch * (bw + 2);
+      var bh = (h - 4) * meterHold[ch];
+      var grad = ctx.createLinearGradient(0, h - 2, 0, 2);
+      grad.addColorStop(0, accent); grad.addColorStop(0.75, accent); grad.addColorStop(1, cyan);
+      ctx.fillStyle = rule;
+      ctx.fillRect(x, 2, bw, h - 4);
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, h - 2 - bh, bw, bh);
+    }
+  }
+
+  /* ---- locker + info + screen ------------------------------------------- */
+  var currentIdx = 0, filter = "all";
+
+  function renderLocker() {
+    var host = document.getElementById("ctl-micLocker");
+    if (!host) return;
+    host.innerHTML = "";
+    ORDER.forEach(function (i) {
+      var m = MODELS[i];
+      if (filter !== "all" && FAMS[m.f] !== filter) return;
+      var row = document.createElement("button");
+      row.className = "mv-row" + (i === currentIdx ? " mv-row-active" : "");
+      var code = document.createElement("span");
+      code.className = "mv-row-code"; code.textContent = m.c;
+      var name = document.createElement("span");
+      name.className = "mv-row-name"; name.textContent = m.n;
+      row.appendChild(code); row.appendChild(name);
+      row.addEventListener("click", function () {
+        if (micModelState) micModelState.setChoiceIndex(i);
+      });
+      host.appendChild(row);
+    });
+  }
+
+  function renderInfo(i) {
+    var info = document.getElementById("ctl-micInfo");
+    if (!info) return;
+    var m = MODELS[i] || MODELS[0];
+    info.innerHTML = "";
+    var t = document.createElement("div");
+    t.className = "mv-info-title"; t.textContent = m.c + "  " + m.n + "  \u2022  " + FAMS[m.f];
+    var b = document.createElement("div");
+    b.className = "mv-info-body"; b.textContent = m.d;
+    info.appendChild(t); info.appendChild(b);
+  }
+
+  function updateModelScreen(i) {
+    var m = MODELS[i] || MODELS[0];
+    var el = document.getElementById("ctl-modelScreen");
+    if (el) el.textContent = m.c + " " + m.n.toUpperCase();
+  }
+
+  function selectModel(i) {
+    if (i === currentIdx) return;
+    currentIdx = i; ui.model = i;
+    var host = document.getElementById("ctl-micLocker"), top = host ? host.scrollTop : 0;
+    renderLocker(); renderInfo(i); updateModelScreen(i); scheduleRadar();
+    if (host) {
+      host.scrollTop = top;
+      var row = host.querySelector(".mv-row-active");
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  /* ---- category + preset chips ------------------------------------------- */
+  function bindChip(id, fn) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("click", fn);
+  }
+
+  function setChipActive(ids, activeId) {
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle("mv-chip-active", id === activeId);
+    });
+  }
+
+  var catIds = ["ctl-chipAll", "ctl-chipLC", "ctl-chipSC", "ctl-chipDM", "ctl-chipRM", "ctl-chipSR"];
+  bindChip("ctl-chipAll", function () { filter = "all"; setChipActive(catIds, "ctl-chipAll"); renderLocker(); });
+  bindChip("ctl-chipLC",  function () { filter = "LC";  setChipActive(catIds, "ctl-chipLC"); renderLocker(); });
+  bindChip("ctl-chipSC",  function () { filter = "SC";  setChipActive(catIds, "ctl-chipSC"); renderLocker(); });
+  bindChip("ctl-chipDM",  function () { filter = "DM";  setChipActive(catIds, "ctl-chipDM"); renderLocker(); });
+  bindChip("ctl-chipRM",  function () { filter = "RM";  setChipActive(catIds, "ctl-chipRM"); renderLocker(); });
+  bindChip("ctl-chipSR",  function () { filter = "SR";  setChipActive(catIds, "ctl-chipSR"); renderLocker(); });
+  setChipActive(catIds, "ctl-chipAll");
+
+  /* ---- backend bindings --------------------------------------------------- */
+  var micModelState = null, patternState = null, oacEnableState = null, oacAutoState = null;
+
+  function bindKnob(id, state, fmtFn) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return null;
+    var dial = el.querySelector(".apc-knob-dial");
+    var pointer = dial.querySelector(".apc-knob-pointer");
+    var val = document.createElement("div");
+    val.className = "apc-knob-value";
+    el.insertBefore(val, el.querySelector(".apc-ctl-label"));
+
+    function render() {
+      var n = state.getNormalisedValue();
+      pointer.style.transform = "rotate(" + (-135 + 270 * n) + "deg)";
+      val.textContent = fmtFn(n, state);
+    }
+    render();
+    state.valueChangedEvent.addListener(render);
+
+    var drag = null;
+    dial.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      drag = { y: e.clientY, n: state.getNormalisedValue() };
+      try { dial.setPointerCapture(e.pointerId); } catch (err) {}
+      state.sliderDragStarted(); e.preventDefault();
+    });
+    dial.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dy = drag.y - e.clientY;
+      var speed = e.shiftKey ? 0.0012 : 0.005;
+      var n = Math.min(1, Math.max(0, drag.n + dy * speed));
+      state.setNormalisedValue(n);
+      render();
+    });
+    function endDrag() {
+      if (!drag) return;
+      drag = null; state.sliderDragEnded();
+    }
+    dial.addEventListener("pointerup", endDrag);
+    dial.addEventListener("pointercancel", endDrag);
+    return state;
+  }
+
+  function bindFader(id, state, fmtFn) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return null;
+    var cap = el.querySelector(".apc-fader-cap");
+    var val = document.createElement("div");
+    val.className = "apc-knob-value";
+    el.insertBefore(val, el.querySelector(".apc-ctl-label"));
+
+    function render() {
+      var n = state.getNormalisedValue();
+      cap.style.top = (10 + (1 - n) * 80) + "%";
+      val.textContent = fmtFn(n, state);
+    }
+    render();
+    state.valueChangedEvent.addListener(render);
+
+    var drag = null;
+    el.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      drag = { y: e.clientY, n: state.getNormalisedValue() };
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      state.sliderDragStarted(); e.preventDefault();
+    });
+    el.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var dy = drag.y - e.clientY;
+      var n = Math.min(1, Math.max(0, drag.n + dy * 0.004));
+      state.setNormalisedValue(n);
+      render();
+    });
+    function endDrag() { if (!drag) return; drag = null; state.sliderDragEnded(); }
+    el.addEventListener("pointerup", endDrag);
+    el.addEventListener("pointercancel", endDrag);
+    return state;
+  }
+
+  function bindPsw(id, state, onChange) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return state;
+    function render() {
+      el.setAttribute("aria-checked", state.getValue() ? "true" : "false");
+      if (onChange) onChange(state.getValue());
+    }
+    el.addEventListener("click", function () { state.setValue(!state.getValue()); });
+    state.valueChangedEvent.addListener(render);
+    render();
+    return state;
+  }
+
+  function bindFlip(id, state) {
+    var el = document.getElementById("ctl-" + id);
+    if (!el) return state;
+    var span = el.querySelector(".apc-flip-value");
+    function render() {
+      var i = state.getChoiceIndex();
+      span.textContent = (state.properties.choices && state.properties.choices[i]) || "-";
+    }
+    el.addEventListener("click", function () {
+      var n = state.properties.choices.length;
+      state.setChoiceIndex((state.getChoiceIndex() + 1) % n);
+    });
+    state.valueChangedEvent.addListener(render);
+    state.propertiesChangedEvent.addListener(render);
+    render();
+    return state;
+  }
+
+  function bindComboBoxDisplay(id, state, onIndex) {
+    state.valueChangedEvent.addListener(function () {
+      onIndex(state.getChoiceIndex());
+    });
+    state.propertiesChangedEvent.addListener(function () {
+      onIndex(state.getChoiceIndex());
+    });
+    return state;
+  }
+
+  function bindBackend() {
+    var getSlider = Juce.getSliderState, getToggle = Juce.getToggleState,
+        getCombo = Juce.getComboBoxState;
+
+    micModelState = getCombo("micModel");
+    bindComboBoxDisplay("micModel", micModelState, selectModel);
+    selectModel(micModelState.getChoiceIndex());
+
+    var pct = function (n) { return Math.round(n * 100) + "%"; };
+    patternState = bindKnob("pattern", getSlider("pattern"), function (n) { return pct(n); });
+    bindKnob("axis", getSlider("axis"), function (n) {
+      return Math.round(n * 180) + "\u00B0";
+    });
+    bindKnob("onDist", getSlider("onDist"), function (n, s) {
+      return (Math.round(n * 4.9 * 100) / 100 + 0.1).toFixed(2) + " m";
+    });
+    bindKnob("offDist", getSlider("offDist"), function (n, s) {
+      return (Math.round(n * 9.9 * 100) / 100 + 0.1).toFixed(2) + " m";
+    });
+    bindKnob("proximityEQ", getSlider("proximityEQ"), pct);
+    bindKnob("pad", getSlider("pad"), function (n) {
+      return (Math.round(n * 120 - 120) / 10).toFixed(1) + " dB";
+    });
+    bindKnob("outputGain", getSlider("outputGain"), function (n) {
+      var db = Math.round(n * 480 - 240) / 10;
+      return (db > 0 ? "+" : "") + db.toFixed(1) + " dB";
+    });
+    bindFader("mix", getSlider("mix"), pct);
+    bindKnob("oacPattern", getSlider("oacPattern"), pct);
+    bindKnob("colour", getSlider("colour"), pct);
+    bindPsw("phaseInvert", getToggle("phaseInvert"));
+    bindChip("ctl-native", function () { patternState.setNormalisedValue((MODELS[currentIdx] || MODELS[0]).w); });
+
+    bindFlip("lowCut", getCombo("lowCut"));
+
+    var distKnobs = ["ctl-onDist", "ctl-offDist"];
+    oacEnableState = bindPsw("oacEnable", getToggle("oacEnable"), function (v) { ui.oacEnable = v; scheduleRadar(); });
+    oacAutoState = bindPsw("oacAuto", getToggle("oacAuto"), function (v) {
+      distKnobs.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.toggle("mv-dim", v);
+      });
+    });
+    bindPsw("oacReverse", getToggle("oacReverse"), function (v) { ui.oacReverse = v; scheduleRadar(); });
+
+    patternState.valueChangedEvent.addListener(function () {
+      ui.pattern = patternState.getNormalisedValue(); scheduleRadar();
+    });
+    ui.pattern = patternState.getNormalisedValue();
+
+    // preset chips
+    bindChip("ctl-chipVocals", function () {
+      micModelState.setChoiceIndex(0);
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(0.2));
+      getSlider("proximityEQ").setNormalisedValue(0.5);
+      oacEnableState.setValue(false);
+    });
+    bindChip("ctl-chipDrums", function () {
+      micModelState.setChoiceIndex(28);            // RM-01 BBC Overhead
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(1.0));
+      getSlider("offDist").setNormalisedValue(fmt.distOff(2.0));
+      oacEnableState.setValue(true);
+    });
+    bindChip("ctl-chipVoiceover", function () {
+      micModelState.setChoiceIndex(21);            // DM-02 Ballad Classic
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(fmt.distN(0.15));
+      getCombo("lowCut").setChoiceIndex(1);
+      oacEnableState.setValue(false);
+    });
+    bindChip("ctl-chipGuitar", function () {
+      micModelState.setChoiceIndex(27);            // DM-08 Amp Classic '80s
+      patternState.setNormalisedValue(0.5);
+      getSlider("onDist").setNormalisedValue(0);   // 0.1 m
+      oacEnableState.setValue(false);
+    });
+
+    renderLocker();
+  }
+})();
+</script>
+</body>
+</html>
